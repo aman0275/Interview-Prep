@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Senior SWE Prep</title>
-<meta name="claude:search" content="A self-paced study programme for a senior backend and cloud infrastructure engineering interview, with 27 modules on Kafka, SQS, distributed systems, scaling, databases, Kubernetes, Karpenter, Helm, Terraform, AWS, observability and system design. Each module explains a concept, then gives spoken 30-second and 2-minute answers, deep dives, comparisons, hidden-answer scenarios and common traps. A route map tracks progress, with search across all modules. Like a study guide or interview handbook laid out as a transit map.">
+<meta name="claude:search" content="A self-paced study programme for a senior software engineer interview, in four tracks: backend and infrastructure (Kafka, SQS, distributed systems, databases, Kubernetes, Karpenter, Helm, Terraform, AWS, observability), system design (fundamentals, building blocks and full designs of WhatsApp, Instagram, Netflix, Uber, payments and more, with architecture and request-flow diagrams), Java (JVM, concurrency, Spring Boot, JPA) and AI (LLMs, RAG, agents, ML systems). Each module gives spoken 30-second and 2-minute answers, deep dives, comparisons, hidden-answer scenarios and common traps. Route maps by week or day track progress, with search across all modules. Like a study guide or interview handbook laid out as a transit map.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -19,7 +19,8 @@
 --bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e4eef0);--soft:light-dark(#4a5b63,#9fb3ba);
 --sea:light-dark(#bfe3ee,#12313e);--seaT:light-dark(#e3f3f8,#132a35);--route:light-dark(#d6127e,#ff4fa3);
 --brown:light-dark(#a8551b,#e0924f);--brownT:light-dark(#f6ead9,#2a2219);--pinkT:light-dark(#fbe4ef,#2e1626);
---line:light-dark(#d9dccf,#24414d);--card:light-dark(#ffffff,#10252f);--code:light-dark(#f0f1e6,#0a171e)}
+--line:light-dark(#d9dccf,#24414d);--card:light-dark(#ffffff,#10252f);--code:light-dark(#f0f1e6,#0a171e);
+--grnT:light-dark(#e2f3e4,#142b1d);--grn:light-dark(#2f7d3e,#6fcf86);--vioT:light-dark(#ece8fb,#211d38);--vio:light-dark(#5b48b5,#a99bf0);--amberT:light-dark(#fff3cf,#2d2713)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:24px}
@@ -35,7 +36,19 @@ h1.t{font-weight:800;font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-sp
 .prog{text-align:right}
 .prog b{display:block;font-size:clamp(30px,4vw,44px);font-weight:800;line-height:1;white-space:nowrap}
 .prog span{color:var(--soft);font-size:15px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.tab{border:1.5px solid var(--ink);background:var(--card);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;font-weight:700;font-size:15px;display:flex;gap:8px;align-items:center}
+.tab small{font-weight:600;color:var(--soft);font-size:13px}
+.tab:hover{background:var(--seaT)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tab[aria-selected=true] small{color:inherit;opacity:.75}
+.tab:focus-visible{outline:2px solid var(--route);outline-offset:2px}
+.blurb{margin:0 0 16px;color:var(--soft);font-size:15px;max-width:60em}
+.cont{display:inline-block;margin-top:8px;font-size:14px;font-weight:700;text-decoration:none;border-bottom:2px solid var(--route)}
 .board{display:grid;gap:10px}
+.board.days{grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:10px 28px}
+.board.days .row{grid-template-columns:minmax(0,118px) minmax(0,1fr);gap:10px}
+.board.days .wk{font-size:13px}.board.days .wk b{font-size:15px}
 .row{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:16px;align-items:start}
 .wk{font-size:15px;line-height:1.3;padding-top:2px}
 .wk b{display:block;font-weight:800;font-size:16px}
@@ -114,6 +127,30 @@ details.q[open]>summary::before{content:"✓";background:var(--brown)}
 details.q[open]{background:var(--seaT)}
 details.q>:not(summary){margin-left:16px;margin-right:16px}
 details.q>:last-child{margin-bottom:16px}
+figure.dg{margin:22px 0;overflow-x:auto;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px 10px 10px}
+figure.dg svg{display:block;margin:0 auto;height:auto}
+figure.dg figcaption{font-size:14px;color:var(--soft);text-align:center;margin-top:8px;font-weight:600}
+figure.dg .lg{display:block;font-weight:400;font-size:12.5px}
+.dg .nt{font:600 13px Overpass,system-ui,sans-serif;fill:var(--ink)}
+.dg .lt{font:11.5px Overpass,system-ui,sans-serif;fill:var(--soft)}
+.dg .nt2{fill:var(--ink)}
+.dg .lbg{fill:var(--card)}
+.dg .n{fill:var(--card);stroke:var(--ink);stroke-width:1.4}
+.dg .n.client{fill:var(--seaT);stroke:var(--soft)}
+.dg .n.lb{fill:var(--sea);stroke:var(--ink)}
+.dg .n.db{fill:var(--brownT);stroke:var(--brown)}
+.dg .n.cache{fill:var(--grnT);stroke:var(--grn)}
+.dg .n.queue{fill:var(--pinkT);stroke:var(--route)}
+.dg .qs{stroke:var(--route);stroke-width:1.4}
+.dg .n.store{fill:var(--vioT);stroke:var(--vio)}
+.dg .n.ext{fill:var(--card);stroke:var(--soft);stroke-dasharray:4 3}
+.dg .e,.dg .m{fill:none;stroke:var(--soft);stroke-width:1.5}
+.dg .e.as,.dg .m.as{stroke:var(--route);stroke-dasharray:5 4}
+.dg .ah{fill:var(--soft)}.dg .ahb{fill:var(--route)}
+.dg .ll{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 4}
+.dg .note{fill:var(--amberT);stroke:var(--line)}
+.dg .dv{stroke:var(--soft);stroke-dasharray:2 4}
+.res small i{font-style:normal;font-weight:700;color:var(--brown)}
 .pn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:48px}
 .pn a{display:block;border:1.5px solid var(--line);border-radius:10px;padding:12px 16px;text-decoration:none}
 .pn a:hover{border-color:var(--route)}
@@ -130,11 +167,13 @@ details.q>:last-child{margin-bottom:16px}
     <div class="top">
       <div>
         <h1 class="t">Senior engineer interview programme</h1>
-        <p class="sub">Distributed systems, backend engineering, cloud infrastructure and scaling: 27 modules, __SCEN__ practice scenarios, about __HOURS__ hours of reading. Every topic ends with words you can say out loud.</p>
+        <p class="sub">__NTRACKS__ tracks, __NMODS__ modules, __SCEN__ practice scenarios, about __HOURS__ hours of reading. Every topic ends with words you can say out loud.</p>
       </div>
-      <div class="prog"><b id="pc">0 of 27</b><span>modules done</span></div>
+      <div class="prog"><b id="pc">0 of 0</b><span id="pcl">modules done in this track</span><br><a class="cont" id="cont" href="#"></a></div>
     </div>
-    <div class="board" id="board" aria-label="Programme route map"></div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Tracks"></div>
+    <p class="blurb" id="blurb"></p>
+    <div class="board" id="board" aria-label="Track route map"></div>
   </div>
 </header>
 <div class="gut">
@@ -150,13 +189,18 @@ details.q>:last-child{margin-bottom:16px}
     <main class="doc" id="doc"><p>Loading the programme…</p></main>
   </div>
 </div>
-<footer class="gut foot"><div class="in">Built on 8 December 2026 from your own knowledge base and current documentation. Progress is saved in this browser only.</div></footer>
+<footer class="gut foot"><div class="in">Updated 9 December 2026 from your own knowledge base, current documentation and public system design curricula (AlgoMaster's roadmaps, the awesome-system-design-resources list, DDIA and the classic papers). Progress is saved in this browser only.</div></footer>
 <script type="application/json" id="mods">__MODS__</script>
+<script type="application/json" id="tracks">__TRACKS__</script>
 __MD__
 <script>
 {
 const MODS=JSON.parse(document.getElementById('mods').textContent);
-const WEEKS=[["Week 1","Messaging and distributed systems"],["Week 2","Scaling and data"],["Week 3","Kubernetes and platform"],["Week 4","Infrastructure, AWS and design"]];
+const TRACKS=JSON.parse(document.getElementById('tracks').textContent);
+const TR=Object.fromEntries(TRACKS.map(t=>[t.id,t]));
+const inTrack=t=>MODS.filter(m=>m.track===t);
+const groupsOf=t=>[...new Set(inTrack(t).map(m=>m.grp))].sort((a,b)=>a-b);
+const grpName=m=>`${TR[m.track].unit} ${m.grp}`;
 const KEY='sswe-progress-v1';
 let done=new Set();
 try{done=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
@@ -188,18 +232,27 @@ function build(id){
   cache[id]=d;return d;
 }
 
-function board(){
+function header(){
+  const t=byId[cur].track,T=TR[t];
+  document.getElementById('tabs').innerHTML=TRACKS.map(x=>{const ms=inTrack(x.id);return `<button type="button" role="tab" class="tab" aria-selected="${x.id===t}" data-track="${x.id}">${esc(x.tab)} <small>${ms.filter(m=>done.has(m.id)).length}/${ms.length}</small></button>`}).join('');
+  document.getElementById('blurb').textContent=T.blurb;
   const el=document.getElementById('board');
-  el.innerHTML=WEEKS.map((w,i)=>{
-    const ms=MODS.filter(m=>m.week===i+1);
-    return `<div class="row"><div class="wk"><b>${w[0]}</b>${w[1]}</div><div class="ln" style="--n:${ms.length}">${ms.map(m=>`<button type="button" class="st${done.has(m.id)?' done':''}${m.id===cur?' cur':''}" data-go="${m.id}" title="${esc(m.title)}" aria-label="${esc(m.title)}${done.has(m.id)?' (done)':''}"><span class="dot"></span><span class="nm">${esc(m.short)}</span></button>`).join('')}</div></div>`;
+  el.className='board'+(T.unit==='Day'?' days':'');
+  el.innerHTML=groupsOf(t).map(g=>{
+    const ms=inTrack(t).filter(m=>m.grp===g);
+    return `<div class="row"><div class="wk"><b>${T.unit} ${g}</b>${esc(T.groups[g]||'')}</div><div class="ln" style="--n:${ms.length}">${ms.map(m=>`<button type="button" class="st${done.has(m.id)?' done':''}${m.id===cur?' cur':''}" data-go="${m.id}" title="${esc(m.title)}" aria-label="${esc(m.title)}${done.has(m.id)?' (done)':''}"><span class="dot"></span><span class="nm">${esc(m.short)}</span></button>`).join('')}</div></div>`;
   }).join('');
-  document.getElementById('pc').textContent=`${MODS.filter(m=>done.has(m.id)).length} of ${MODS.length}`;
+  const ms=inTrack(t);
+  document.getElementById('pc').textContent=`${ms.filter(m=>done.has(m.id)).length} of ${ms.length}`;
+  const nx=ms.find(m=>!done.has(m.id)&&m.id!==cur)||null;const c=document.getElementById('cont');
+  if(nx){c.hidden=false;c.href='#'+nx.id;c.textContent=`Up next: ${grpName(nx)} · ${nx.short} →`}else{c.hidden=true}
 }
 
 function nav(){
-  document.getElementById('nav').innerHTML=WEEKS.map((w,i)=>`<div class="grp"><h4>${w[0]}: ${w[1].toLowerCase()}</h4>${MODS.filter(m=>m.week===i+1).map(m=>`<a href="#${m.id}" class="${m.id===cur?'on ':''}${done.has(m.id)?'done':''}"><i></i><span>${esc(m.title)}</span></a>`).join('')}</div>`).join('');
+  const t=byId[cur].track,T=TR[t];
+  document.getElementById('nav').innerHTML=groupsOf(t).map(g=>`<div class="grp"><h4>${T.unit} ${g}: ${esc((T.groups[g]||'').toLowerCase())}</h4>${inTrack(t).filter(m=>m.grp===g).map(m=>`<a href="#${m.id}" class="${m.id===cur?'on ':''}${done.has(m.id)?'done':''}"><i></i><span>${esc(m.title)}</span></a>`).join('')}</div>`).join('');
 }
+const board=header;
 
 function show(id,anchor){
   if(!byId[id])id=MODS[0].id;
@@ -208,10 +261,11 @@ function show(id,anchor){
   const body=build(id);
   const hs=[...body.querySelectorAll('h2')];
   const prev=MODS[i-1],next=MODS[i+1];
-  doc.innerHTML=`<div class="mh"><h1>${esc(m.title)}</h1><div class="meta"><span>${WEEKS[m.week-1][0]}</span><span>${m.mins} min read</span><span>${m.scen} scenarios</span><button type="button" class="btn${done.has(id)?' on':''}" id="mk">${done.has(id)?'Done ✓':'Mark as done'}</button><button type="button" class="btn" id="rv">Reveal all answers</button></div>${hs.length>1?`<div class="jump">${hs.map(h=>`<a href="#${id}" data-to="${h.id}">${esc(h.textContent)}</a>`).join('')}</div>`:''}</div>`;
+  const pl=x=>x&&x.track!==m.track?`${TR[x.track].tab}: `:'';
+  doc.innerHTML=`<div class="mh"><h1>${esc(m.title)}</h1><div class="meta"><span>${esc(TR[m.track].tab)} · ${grpName(m)}</span><span>${m.mins} min read</span><span>${m.scen} scenarios</span><button type="button" class="btn${done.has(id)?' on':''}" id="mk">${done.has(id)?'Done ✓':'Mark as done'}</button><button type="button" class="btn" id="rv">Reveal all answers</button></div>${hs.length>1?`<div class="jump">${hs.map(h=>`<a href="#${id}" data-to="${h.id}">${esc(h.textContent)}</a>`).join('')}</div>`:''}</div>`;
   doc.append(body);
   const pn=document.createElement('div');pn.className='pn';
-  pn.innerHTML=(prev?`<a href="#${prev.id}"><small>Previous</small>${esc(prev.title)}</a>`:'')+(next?`<a class="nx" href="#${next.id}"><small>Next</small>${esc(next.title)}</a>`:'');
+  pn.innerHTML=(prev?`<a href="#${prev.id}"><small>Previous</small>${esc(pl(prev)+prev.title)}</a>`:'')+(next?`<a class="nx" href="#${next.id}"><small>Next</small>${esc(pl(next)+next.title)}</a>`:'');
   doc.append(pn);
   board();nav();
   if(anchor){const t=document.getElementById(anchor);if(t){t.scrollIntoView();return}}
@@ -221,6 +275,7 @@ function show(id,anchor){
 
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}
+  const tb=e.target.closest('[data-track]');if(tb){const ms=inTrack(tb.dataset.track);const tgt=ms.find(m=>!done.has(m.id))||ms[0];if(tgt)location.hash=tgt.id;return}
   const j=e.target.closest('[data-to]');if(j){e.preventDefault();const t=document.getElementById(j.dataset.to);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
   if(e.target.id==='mk'){done.has(cur)?done.delete(cur):done.add(cur);save();const b=e.target;b.classList.toggle('on',done.has(cur));b.textContent=done.has(cur)?'Done ✓':'Mark as done';board();nav();return}
   if(e.target.id==='rv'){const ds=[...document.querySelectorAll('#doc details.q')];const open=!ds.every(d=>d.open);ds.forEach(d=>d.open=open);e.target.textContent=open?'Hide all answers':'Reveal all answers';return}
@@ -250,7 +305,7 @@ q.addEventListener('input',()=>{
   });
   out.sort((a,b)=>b.score-a.score);
   navEl.hidden=true;res.hidden=false;
-  res.innerHTML=out.length?out.slice(0,25).map(o=>`<a href="#${o.m.id}" data-res="${o.m.id}|${esc(o.anchor)}"><b>${esc(o.m.title)}</b><small>${o.label?esc(o.label)+': ':''}…${esc(o.snip)}… (${o.n})</small></a>`).join(''):`<p>Nothing matches “${esc(q.value)}”.</p>`;
+  res.innerHTML=out.length?out.slice(0,30).map(o=>`<a href="#${o.m.id}" data-res="${o.m.id}|${esc(o.anchor)}"><b>${esc(o.m.title)}</b><small><i>${esc(TR[o.m.track].tab)}</i> · ${o.label?esc(o.label)+': ':''}…${esc(o.snip)}… (${o.n})</small></a>`).join(''):`<p>Nothing matches “${esc(q.value)}”.</p>`;
 });
 
 if(window.innerWidth<980)document.getElementById('navbox').open=false;
