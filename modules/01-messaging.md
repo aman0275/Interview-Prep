@@ -70,29 +70,44 @@ All brokers are one of three shapes, and the shape decides almost everything:
 ## Delivery guarantees
 
 ### Understand
-Networks and processes fail between "message sent", "message processed" and "acknowledgement recorded". Where you place the acknowledgement decides what you get:
+A consumer does three things with each message:
 
-- **At-most-once:** ack (or commit) **before** processing. A crash after the ack loses the message. Fine for metrics sampling, never for payments.
-- **At-least-once:** process **then** ack. A crash after processing but before the ack means redelivery, so a duplicate. This is the default everywhere.
-- **Exactly-once:** impossible as a pure network guarantee, but achievable as an **effect**: at-least-once delivery plus idempotent or transactional processing.
+1. **Receive** it from the broker.
+2. **Process** it (for example, write to the database or send an email).
+3. **Acknowledge** it, telling the broker "done, don't send this again". In Kafka this is called *committing the offset*; in SQS it is *deleting the message*.
+
+The consumer can crash at any moment. The broker only knows what was acknowledged, so after a crash it re-sends anything that wasn't. **The whole topic comes down to one question: do you acknowledge before processing, or after?**
+
+> **Analogy** — Think of a courier who needs your signature.
+> - **Sign first, open later (at-most-once):** if the parcel turns out to be empty, the courier has already left. You lost it.
+> - **Open first, sign after (at-least-once):** if you get distracted and forget to sign, the courier comes back tomorrow with the same parcel. Now you have two.
+
+| Guarantee | Order of steps | If it crashes in the middle | Can lose? | Can duplicate? | Use for |
+|---|---|---|---|---|---|
+| **At-most-once** | ack → process | Broker thinks it's done, but work never happened | Yes | No | Metrics, logs, anything where losing some is OK |
+| **At-least-once** | process → ack | Work happened, but broker re-sends it | No | Yes | The default for almost everything |
+| **Exactly-once (effect)** | process + record "seen this ID" together → ack | Re-sent copy is spotted and skipped | No | No (effect only) | Payments, orders, balances |
 
 ```
-At-most-once:   receive → ACK → process     (crash here loses it)
-At-least-once:  receive → process → ACK     (crash here duplicates it)
-Effectively-once: at-least-once + dedupe/idempotent write in the same transaction
+At-most-once:    receive → ACK → process      crash after ACK = message LOST
+At-least-once:   receive → process → ACK      crash before ACK = message sent AGAIN
+Exactly-once:    at-least-once + "skip if already done" = duplicates do no harm
 ```
+
+**Why true exactly-once delivery is impossible:** after processing, the consumer sends the acknowledgement over the network. If the connection drops, the broker can't tell "the ack got lost" from "the consumer never finished". To be safe it must re-send. So the network will *always* sometimes deliver twice. (This is known as the *two generals problem*.)
+
+**So what does "exactly-once" mean?** The message may *arrive* twice, but it *takes effect* once, because the consumer recognises the duplicate and ignores it. That is idempotency, covered in the next section.
 
 ### Say it
-> **30 seconds** — In practice everything is at-least-once, so I design consumers to be idempotent. "Exactly-once" really means exactly-once *effect*: either the broker supports transactions inside its own boundary, like Kafka's consume-transform-produce, or I dedupe on a message or business ID in the same database transaction as the side effect.
+> **30 seconds** — There are three guarantees. At-most-once acknowledges before processing, so a crash can lose messages. At-least-once processes before acknowledging, so a crash causes duplicates; that's the default everywhere. True exactly-once delivery isn't possible over a network, so in practice "exactly-once" means exactly-once *effect*: at-least-once delivery plus a consumer that safely ignores duplicates, for example by recording the message ID in the same database transaction as the change.
 
 ### Deep dive
-- **Kafka exactly-once** covers Kafka-to-Kafka only: idempotent producer + transactions + `read_committed` consumers. The moment you write to Postgres or call an API, you're back to at-least-once plus idempotency.
-- **SQS FIFO** dedupes sends within a 5-minute window using a deduplication ID. That stops duplicate *sends*; it doesn't stop a consumer processing twice if it fails to delete in time.
-- **The two generals problem** is why the network can't promise exactly-once: the sender can never be sure the last acknowledgement arrived.
+- **Kafka's "exactly-once" only works inside Kafka.** If you read from one Kafka topic and write to another, Kafka transactions make that atomic (it uses an idempotent producer, transactions and `read_committed` consumers). But as soon as you write to Postgres or call an external API, Kafka can't help: you're back to at-least-once plus your own duplicate check.
+- **SQS FIFO deduplication only covers sending.** If the producer sends the same message twice within 5 minutes with the same deduplication ID, SQS keeps one. It does **not** stop a consumer processing a message twice, for example if the consumer is too slow and the message becomes visible again before it is deleted.
 
 ### Traps
-- Claiming "Kafka gives exactly-once" without the boundary caveat. Interviewers love this one.
-- Using at-most-once by accident: auto-commit in Kafka commits on a timer, possibly before your async processing finished.
+- Saying "Kafka gives exactly-once" without adding "only between Kafka topics". Interviewers love catching this one.
+- Getting at-most-once by accident: Kafka's auto-commit acknowledges on a timer (every 5 seconds by default), possibly *before* your background processing has finished. If the app then crashes, those messages are lost.
 
 ## Idempotency: the real answer to duplicates
 

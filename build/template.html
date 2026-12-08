@@ -167,7 +167,7 @@ const tpl=id=>document.getElementById('md-'+id).content;
 const byId=Object.fromEntries(MODS.map(m=>[m.id,m]));
 let cur=MODS[0].id;
 const cache={};
-const LABELS={'30 seconds':'say30','2 minutes':'say2','from your work':'story','trap':'trap','rule of thumb':'rule','say it':'say2'};
+const LABELS={'30 seconds':'say30','2 minutes':'say2','from your work':'story','trap':'trap','rule of thumb':'rule','analogy':'rule','say it':'say2'};
 
 function build(id){
   if(cache[id])return cache[id];
