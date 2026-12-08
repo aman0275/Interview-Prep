@@ -6,6 +6,15 @@ Pods need nodes. The **Cluster Autoscaler** adds nodes by bumping the size of pr
 
 **Karpenter** is an open-source node autoscaler (created by AWS, now a Kubernetes SIG Autoscaling project, with providers for AWS and Azure) that skips node groups. It looks at the pending pods' actual requirements and launches **exactly the right instances, directly**, usually in under a minute, then continuously **consolidates** the cluster onto fewer, cheaper nodes.
 
+> **Analogy** — Cluster Autoscaler is a car-hire desk that only has three car models, so if your group needs seven seats, you get two sedans. Karpenter looks at who's waiting (5 people, 2 big suitcases, 1 needs a child seat) and orders exactly the vehicle that fits them best and costs least, and later notices when two half-empty cars could be one car, and swaps them.
+
+**Where Karpenter sits.** It only manages **nodes**. Something else (HPA, KEDA, a human) decides how many **pods** there should be. When those pods can't fit on existing nodes, they become `Pending`, and that's Karpenter's signal.
+
+```
+HPA/KEDA: "we need 10 worker pods" ─► 4 pods Pending (no room) ─► Karpenter: launch nodes for them
+Load drops ─► HPA removes pods ─► nodes half empty ─► Karpenter: consolidate onto fewer nodes
+```
+
 ## How it works
 
 ```
@@ -21,6 +30,15 @@ Karpenter controller
    5. Node joins; the scheduler binds pods
 Continuously: disruption controller (consolidation, drift, expiry, interruption)
 ```
+
+**A worked provisioning example.** Five pods are pending: three API pods requesting 1 CPU / 2 GiB each, and two worker pods requesting 2 CPU / 4 GiB each with a toleration for the `batch` taint.
+- Karpenter batches them for a few seconds rather than reacting to each one.
+- It sees two groups with different constraints: the workers can only go to the `batch` NodePool (tainted); the API pods can't (they don't tolerate the taint), so they need the `general` NodePool.
+- API pods: 3 CPU / 6 GiB total, plus DaemonSet overhead. The cheapest fitting instance allowed by `general` might be one `m7g.xlarge` (4 vCPU, 16 GiB), or, if topology spread requires zones, three smaller nodes in different AZs.
+- Workers: 4 CPU / 8 GiB plus overhead → one `m6a.xlarge` from the `batch` pool.
+- It calls EC2 Fleet to launch them; nodes join in roughly 30–60 seconds; the scheduler binds the pods.
+
+The Cluster Autoscaler, by contrast, would scale whatever node group matched, maybe adding two `m5.large` nodes when one larger node would do, or scaling a group whose instance type doesn't fit at all.
 
 ### The key objects (v1 API, stable since 2024)
 
@@ -51,6 +69,8 @@ spec:
         duration: 8h
 ```
 
+**Reading that NodePool in plain words:** "Nodes in this pool are on-demand, from the m6a or m7a families, x86. They're tainted so only batch pods land here. Replace any node after 30 days. Never let the pool exceed 200 CPUs and 800 GiB in total. Remove or repack underused nodes after they've been underused for 5 minutes, but never disrupt more than 10% of nodes at a time, and none at all during weekday business hours."
+
 **EC2NodeClass:** *how* to launch on AWS: AMI, subnets, security groups, IAM role, disks, user data.
 ```yaml
 apiVersion: karpenter.k8s.aws/v1
@@ -66,10 +86,14 @@ spec:
       ebs: { volumeSize: 100Gi, volumeType: gp3, encrypted: true }
 ```
 
+**Why two objects?** The split mirrors two concerns. NodePool is Kubernetes-level policy (which kinds of nodes, for which workloads, how disruptive) and is the same idea on any cloud. EC2NodeClass is AWS plumbing (which AMI, network and IAM role). Several NodePools can share one EC2NodeClass.
+
 **NodeClaim:** Karpenter's record of one node it's launching or managing (created by Karpenter, not by you).
 
 ### Instance selection
 Karpenter considers every instance type that satisfies the requirements and fits the pods. For **on-demand** it prefers the cheapest; for **Spot** it uses EC2 Fleet's **price-capacity-optimized** strategy, choosing pools with low interruption risk and good prices. **Wide requirements = better prices and availability**: allowing many families and sizes is the single biggest Spot-reliability lever.
+
+**Spot in one paragraph.** Spot instances are spare EC2 capacity sold at a large discount (often 60–90% off on-demand). The catch: AWS can reclaim them with a **2-minute warning** when it needs the capacity back. Each combination of instance type and AZ is a separate "Spot pool" with its own availability. If you allow only `m5.large`, you depend on one or a few pools and get interrupted often; if you allow dozens of types across families and sizes, Karpenter can choose pools that are deep and stable, and replace interrupted nodes from other pools. That's why "wide requirements" matters so much.
 
 ### Disruption: how Karpenter removes and replaces nodes
 - **Consolidation:**
@@ -80,7 +104,19 @@ Karpenter considers every instance type that satisfies the requirements and fits
 - **Expiration:** `expireAfter` replaces old nodes (patching, hygiene).
 - **Interruption:** with an SQS queue fed by EventBridge, Karpenter receives **Spot interruption warnings** (2 minutes), rebalance recommendations, scheduled maintenance and instance state changes, and cordons and drains the node proactively while launching a replacement.
 
+**Consolidation, worked through.** After a traffic peak, three nodes are each about 30% used:
+
+```
+Before:  node A (4 CPU): ■□□□    node B (4 CPU): ■□□□    node C (4 CPU): ■■□□
+Delete consolidation: A's and B's pods fit into C's free space → drain A and B → 1 node left
+Replace consolidation: C's pods would fit on a cheaper 2-CPU node → launch it, move pods, remove C
+```
+
+Each step is: simulate ("would the evicted pods fit somewhere?"), cordon the node (no new pods), evict pods through the Eviction API (which respects PDBs), wait for them to reschedule, then terminate the instance.
+
 **Respecting workloads during disruption:** Karpenter honours **PodDisruptionBudgets**, **disruption budgets** on the NodePool, and the pod annotation `karpenter.sh/do-not-disrupt: "true"` (don't voluntarily disrupt the node while this pod runs, which is ideal for long jobs). Disruption is graceful: cordon, drain with the Eviction API, then terminate.
+
+**Voluntary vs involuntary, again.** Everything above (consolidation, drift, expiry) is *voluntary*: Karpenter chooses to do it, so PDBs, budgets and `do-not-disrupt` can stop it. A Spot reclaim or a hardware failure is *involuntary*: nothing can block it, Karpenter can only react quickly (drain on the 2-minute warning, launch a replacement). So the protections that matter for long jobs are different for each kind.
 
 ## In production
 
@@ -92,6 +128,8 @@ A typical cost-optimised layout:
 - **NodePool `batch`:** tainted, on-demand (or Spot if jobs checkpoint), consolidation `WhenEmpty`, with `do-not-disrupt` on running jobs.
 - **NodePool `gpu`:** tainted, GPU families, strict limits.
 - Weighted NodePools (`weight`) to prefer, say, Savings-Plan-covered families first.
+
+**What to monitor:** pending pods and time-to-schedule, nodes launched and terminated per hour (churn), consolidation actions, NodePool usage against `limits`, Spot interruption counts, and cost per NodePool. A spike in churn usually means consolidation is too aggressive for the workload or requests are badly sized.
 
 ## Say it
 
@@ -108,6 +146,8 @@ A typical cost-optimised layout:
 - **Spot-to-spot consolidation** needs enough instance type flexibility (it's guarded so it doesn't churn into worse pools).
 - **Running Karpenter itself:** run its controller on a small managed node group or Fargate, not on nodes it manages.
 - **EKS Auto Mode** runs Karpenter-based node management as a managed service; **AKS Node Auto Provisioning** brings Karpenter to Azure.
+
+**Why requests matter so much to Karpenter.** Karpenter sizes nodes from pod *requests*, just like the scheduler. If pods request 4 GiB but use 500 MiB, Karpenter buys eight times more memory than you need and consolidation can't help, because by requests the nodes really are full. Right-sizing requests (VPA recommendations, real metrics) is the prerequisite for Karpenter's savings.
 
 ## Compare: Karpenter vs Cluster Autoscaler
 
@@ -126,6 +166,22 @@ A typical cost-optimised layout:
 
 ### Karpenter vs HPA vs VPA (people mix these up)
 HPA and VPA scale **pods**. Karpenter and CA scale **nodes**. Pod autoscalers create demand; node autoscalers satisfy it.
+
+## Interview questions
+
+<details class="q"><summary>How does Karpenter decide which instance type to launch?</summary>
+
+It starts from every instance type the NodePool's requirements allow (families, sizes, architectures, capacity type, zones). It filters to those that can fit the batch of pending pods, including DaemonSet overhead and all scheduling constraints (taints, affinity, topology spread, volume zones). Then it chooses by cost: for on-demand, the cheapest that fits; for Spot, it passes a set of candidate types to EC2 Fleet with the price-capacity-optimized strategy, which picks pools that are both cheap and unlikely to be interrupted. It may launch several nodes if constraints require spreading across zones.
+
+**Follow-up: how would you make it prefer Graviton or Savings-Plan-covered instances?** Use NodePool `weight`: a higher-weight NodePool limited to those families is tried first, with a lower-weight general NodePool as fallback. Or narrow requirements to arm64 for workloads whose images support it.
+
+</details>
+
+<details class="q"><summary>When would you NOT use Spot with Karpenter?</summary>
+
+When a workload can't tolerate being stopped with two minutes' notice: long-running jobs that can't checkpoint, stateful systems where losing a node causes a slow, risky recovery (databases, Kafka brokers), singletons with no replica to take over, and anything latency-critical with too few replicas to absorb a loss. Stateless services with several replicas spread across zones, PDBs and fast start-up are the ideal Spot candidates; batch jobs that checkpoint are good too.
+
+</details>
 
 ## Scenarios
 
@@ -147,9 +203,16 @@ Measure where cost goes (Kubecost or per-NodePool costs). Right-size requests us
 
 </details>
 
+<details class="q"><summary>Scenario: you change the AMI in the EC2NodeClass. What happens across the cluster?</summary>
+
+Every node launched from that EC2NodeClass is now **drifted** (it no longer matches its spec). Karpenter replaces drifted nodes gradually, respecting the NodePool's disruption budgets and PDBs: launch a replacement, cordon and drain the old node, terminate it. This is effectively an automatic rolling node upgrade. That's powerful, and also why `@latest` AMI aliases are risky in production: a new AMI release triggers a fleet-wide rollout you didn't schedule. Pin AMI versions, test in staging, and use budgets to control the pace.
+
+</details>
+
 ## Traps
 - Saying Karpenter scales pods.
 - Narrow instance requirements with Spot (poor availability, frequent interruptions).
 - Running the Karpenter controller on nodes it manages.
 - Forgetting PDBs, then blaming consolidation for outages.
 - Using `latest` AMI aliases in production without testing (drift will roll every node to a new AMI automatically).
+- Inflated pod requests, which make Karpenter buy capacity you don't use.

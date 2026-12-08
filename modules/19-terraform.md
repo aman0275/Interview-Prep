@@ -4,6 +4,10 @@
 
 Clicking through a cloud console doesn't scale: nobody knows what exists, environments drift apart, and recreating anything after a disaster is guesswork. **Infrastructure as code (IaC)** describes infrastructure in version-controlled files, so it's reviewable, repeatable and recoverable. **Terraform** is the most widely used IaC tool: declarative HCL configuration, one workflow across hundreds of providers (AWS, Azure, Kubernetes, Datadog, GitHub…).
 
+**What goes wrong without IaC, concretely.** Someone creates the production VPC, subnets, security groups and database by hand over a few weeks. A year later: nobody remembers why port 8443 is open; staging was "copied" by hand and differs in twenty small ways, so bugs appear only in production; a junior engineer deletes a route table by mistake and nobody knows what it contained; and a region outage means rebuilding everything from memory. With IaC, every resource is in Git with a reviewed history, staging and production come from the same modules, and rebuilding is `terraform apply`.
+
+**Declarative vs imperative.** An imperative script says *how*: "create a VPC, then create 3 subnets, then…". Running it twice creates duplicates, and it can't tell you what changed. Terraform is declarative: you describe *what should exist* ("a VPC with 3 subnets"), and Terraform works out the steps by comparing that with what already exists. Running it twice does nothing the second time. That property (idempotency) is what makes it safe to run in CI on every change.
+
 ## How it works
 
 ```
@@ -20,6 +24,17 @@ Clicking through a cloud console doesn't scale: nobody knows what exists, enviro
 - **Providers:** plugins (separate processes, talking to Core over gRPC) that translate resources into API calls: `hashicorp/aws`, `hashicorp/kubernetes`, `hashicorp/helm`. Pinned in `required_providers` and locked in `.terraform.lock.hcl`.
 - **State:** a JSON file mapping each resource address (`aws_sqs_queue.jobs`) to the real object's ID and attributes. Terraform needs it to know what it manages, to compute diffs, and to track dependencies and metadata.
 
+**Why state exists at all.** Your code says `resource "aws_sqs_queue" "jobs" { name = "jobs" }`. When you run `plan`, Terraform must answer: does this queue already exist, and is it *the one I created*? The code has no AWS ID in it. State is the mapping: `aws_sqs_queue.jobs → https://sqs…/jobs`. Without it, Terraform couldn't tell "already created" from "needs creating", couldn't detect that you deleted a resource from the code (so it should destroy it), and couldn't tell resources it manages from ones someone else created. State is Terraform's memory.
+
+```json
+"resources": [{
+  "type": "aws_sqs_queue", "name": "jobs",
+  "instances": [{ "attributes": {
+      "id": "https://sqs.eu-central-1.amazonaws.com/123456789012/jobs",
+      "visibility_timeout_seconds": 300 } }]
+}]
+```
+
 ### The workflow
 1. `terraform init`: download providers and modules, configure the backend.
 2. `terraform fmt` / `validate`: style and syntax.
@@ -27,6 +42,19 @@ Clicking through a cloud console doesn't scale: nobody knows what exists, enviro
 4. `terraform apply plan.tfplan`: execute.
 5. `terraform destroy`: remove everything in this configuration (rarely in production; guard it).
 6. `terraform import` / `import` blocks: bring existing resources under management.
+
+**Reading a plan: the symbols that matter.**
+
+```
+  + create                       aws_sqs_queue.dlq will be created
+  ~ update in-place              aws_sqs_queue.jobs: visibility_timeout_seconds 30 → 300
+-/+ destroy and then create      aws_db_instance.main must be REPLACED
+      ~ storage_encrypted = false -> true # forces replacement
+  - destroy                      aws_s3_bucket.old_logs will be destroyed
+Plan: 1 to add, 1 to change, 1 to destroy.
+```
+
+`~` is usually safe. `-/+` on anything holding data (a database, a volume, a bucket) means data loss unless you've planned a migration; the line marked `# forces replacement` tells you why. Reading every `-/+` and `-` in a production plan is the most important habit in Terraform.
 
 ### The language building blocks
 | Block | Purpose |
@@ -42,6 +70,49 @@ Clicking through a cloud console doesn't scale: nobody knows what exists, enviro
 | `lifecycle` | `prevent_destroy`, `create_before_destroy`, `ignore_changes`, `replace_triggered_by` |
 | `depends_on` | Explicit dependency when it isn't visible through references |
 | `moved`, `import`, `removed` blocks | Refactor addresses, adopt resources, stop managing without destroying, all in code |
+
+**`count` vs `for_each`, shown.** With `count`, instances are identified by position:
+
+```hcl
+variable "queues" { default = ["orders", "billing", "emails"] }
+resource "aws_sqs_queue" "q" {
+  count = length(var.queues)
+  name  = var.queues[count.index]        # q[0]=orders, q[1]=billing, q[2]=emails
+}
+# Remove "billing" → emails moves from q[2] to q[1] → Terraform renames/recreates q[1] and destroys q[2]
+```
+
+With `for_each`, instances are identified by key, so removing one doesn't disturb the others:
+
+```hcl
+resource "aws_sqs_queue" "q" {
+  for_each = toset(["orders", "billing", "emails"])
+  name     = each.key                    # q["orders"], q["billing"], q["emails"]
+}
+# Remove "billing" → only q["billing"] is destroyed
+```
+
+**A small module, and how it's used.** A module is a folder of `.tf` files with inputs and outputs, like a function:
+
+```hcl
+# modules/sqs-with-dlq/main.tf
+variable "name"              { type = string }
+variable "max_receive_count" { type = number, default = 5 }
+resource "aws_sqs_queue" "dlq" { name = "${var.name}-dlq", message_retention_seconds = 1209600 }
+resource "aws_sqs_queue" "main" {
+  name = var.name
+  redrive_policy = jsonencode({ deadLetterTargetArn = aws_sqs_queue.dlq.arn, maxReceiveCount = var.max_receive_count })
+}
+output "queue_url" { value = aws_sqs_queue.main.url }
+
+# envs/prod/main.tf
+module "jobs_queue" {
+  source = "git::https://github.com/acme/infra-modules.git//sqs-with-dlq?ref=v1.3.0"   # pinned version
+  name   = "jobs"
+}
+```
+
+Every queue in the company now gets a DLQ with sensible retention by default, and improving the module improves every caller that upgrades.
 
 ### Dependencies
 Terraform infers dependencies from **references**: if a subnet uses `aws_vpc.main.id`, the VPC is created first. Use `depends_on` only for hidden dependencies (for example an IAM policy that must exist before a Lambda can run). Destroy runs in reverse order.
@@ -72,6 +143,19 @@ terraform {
 - **State commands:** `state list/show`, `state mv` (or `moved` blocks), `state rm` (or `removed` blocks), `force-unlock` (only after confirming no apply is running).
 - **Drift:** `plan` reveals changes made outside Terraform; `plan -refresh-only` shows and accepts them into state without changing infrastructure.
 
+**Why locking matters, as a story.** Alice and Bob both run `apply` at the same moment. Both read state version 41. Alice adds a subnet and writes version 42. Bob, still working from 41, adds a security group and writes his own version 42, which doesn't contain Alice's subnet. Now the subnet exists in AWS but not in state: Terraform has forgotten it, and the next plan may try to create it again (and fail) or never manage it. A lock means Bob's apply waits (or fails fast) until Alice's finishes.
+
+**Why split state.** One state file for the whole company means every `plan` refreshes thousands of resources (slow), every apply can in principle touch everything (a mistake in an app change could modify the VPC), and only one person can apply at a time. Split by how often things change and how bad a mistake would be: the network changes rarely and is critical; app infrastructure changes daily.
+
+**Refactoring without destroying: `moved` blocks.** Renaming `aws_sqs_queue.jobs` to `aws_sqs_queue.ingest_jobs` in code would normally plan a destroy and a create. A `moved` block tells Terraform it's the same object under a new address:
+
+```hcl
+moved {
+  from = aws_sqs_queue.jobs
+  to   = aws_sqs_queue.ingest_jobs
+}
+```
+
 ## Managing multiple environments
 
 | Approach | How | Pros | Cons |
@@ -89,6 +173,8 @@ infra/
     prod/     main.tf  backend.tf  terraform.tfvars
 ```
 
+**How a change flows through environments.** A module change is released as a new version (`v1.4.0`). Preprod's `main.tf` is bumped to `v1.4.0` in a PR; CI posts the plan; it's reviewed, merged and applied. After it has run in preprod for a while, the same bump is made in prod's `main.tf`, with its own plan and approval. Because each environment pins its own module version, prod only changes when someone deliberately promotes it.
+
 > **From your work** — nexus was entirely Terraform across **separate preprod and prod AWS accounts** in eu-central-1; carbon-ledger's Terraform covered EKS, ECR, SQS and IRSA, and Karpenter's IAM was in Terraform too. That is precisely the "multi-account, multi-environment" story interviewers want. Prepare a 60-second walk-through of how a change moved from preprod to prod.
 
 ## Terraform with AWS and Kubernetes
@@ -97,6 +183,14 @@ infra/
 - **The chicken-and-egg problem:** the `kubernetes` and `helm` providers need the cluster's endpoint and credentials, which don't exist until the cluster is created. Configuring them from the cluster's outputs in the same apply works but is fragile (plans fail when the cluster is being replaced). Best practice: **separate stacks**: (1) network, (2) cluster, (3) cluster add-ons and platform (Karpenter, controllers), and let **Argo CD** deploy apps.
 - **IRSA / Pod Identity:** Terraform creates an IAM role with a trust policy for a specific Kubernetes service account, so pods get scoped AWS permissions without node-wide credentials.
 - Terraform for **infrastructure**, Helm or GitOps for **applications**. Don't manage frequently changing app deployments from Terraform.
+
+```
+Stack 1: network      → VPC, subnets, NAT, endpoints               (changes rarely)
+Stack 2: cluster      → EKS control plane, system node group, IRSA  (reads stack 1 outputs)
+Stack 3: platform     → Karpenter, AWS LB Controller, ExternalDNS,  (reads stack 2 outputs)
+                        External Secrets, Argo CD
+Apps                  → Argo CD syncs Helm/Kustomize from Git      (changes many times a day)
+```
 
 ## Best practices for production
 
@@ -132,6 +226,20 @@ infra/
 
 > **2 minutes (Terraform vs CloudFormation)** — Both are declarative. CloudFormation is AWS-only, AWS manages the state for you, and failed deployments roll back automatically, which is genuinely nice. Terraform works across AWS, Kubernetes, Cloudflare, GitHub, Datadog and so on with one workflow and a huge module ecosystem, and its plan output is very readable, but you own the state file, which holds secrets and needs locking, and a failed apply leaves you partially applied to fix forward. I'd pick CloudFormation or CDK for an AWS-only shop that values managed state and rollback, and Terraform when infrastructure spans providers or the team already knows it.
 
+<details class="q"><summary>Interview: what is Terraform state, why is it needed, and how do you protect it?</summary>
+
+State is Terraform's record of which real resources it manages and their attributes: a map from resource addresses in code to real IDs in the cloud. It's needed to compute diffs (what exists vs what's declared), to know what to destroy when code is removed, and to handle dependencies and metadata efficiently without querying everything by name. Because it contains every attribute, including secrets like generated database passwords, and because losing or corrupting it means Terraform loses track of infrastructure, I store it in a remote backend (S3) with encryption, versioning (to recover a bad version), locking (to stop concurrent applies), tight IAM, and separate state files per stack and environment. Only CI applies; people get read-only access.
+
+**Follow-up: what happens if you delete the state file?** Terraform thinks nothing exists, so the next plan proposes to create everything, which fails on names that already exist or creates duplicates. Recovery is restoring a previous version from the versioned bucket, or re-importing every resource.
+
+</details>
+
+<details class="q"><summary>Interview: Terraform apply failed halfway. What state are you in?</summary>
+
+Partially applied. Terraform doesn't roll back: resources created before the failure exist and are recorded in state; the failing resource may or may not exist (sometimes it's created but marked "tainted", so the next apply replaces it); later resources weren't attempted. I read the error, fix the cause (a permission, a quota, a bad value), and run plan again: it shows only what's still needed, because state reflects what succeeded. That's "fix forward". It's why plans should be small and focused, and why CloudFormation's automatic rollback is a real advantage in some teams.
+
+</details>
+
 ## Scenarios
 
 <details class="q"><summary>Someone changed a security group in the console. What happens on the next plan, and what should you do?</summary>
@@ -165,3 +273,4 @@ Stop and read why: the plan marks which attribute "forces replacement" (for exam
 - Applying from laptops.
 - Not reading replacements in plans.
 - Managing Kubernetes app releases through Terraform.
+- Renaming resources in code without a `moved` block (Terraform destroys and recreates them).
