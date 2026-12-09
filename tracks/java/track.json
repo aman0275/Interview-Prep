@@ -1,0 +1,17 @@
+{
+  "order": 3,
+  "name": "Java",
+  "tab": "Java",
+  "unit": "Day",
+  "blurb": "Modern Java, collections, the JVM and GC, concurrency, Spring Boot internals, JPA and production troubleshooting at senior depth.",
+  "groups": {
+    "1": "Language and collections",
+    "2": "JVM and garbage collection",
+    "3": "Concurrency",
+    "4": "Spring Boot internals",
+    "5": "Data access",
+    "6": "Production services",
+    "7": "Performance and design",
+    "8": "Mock round"
+  }
+}

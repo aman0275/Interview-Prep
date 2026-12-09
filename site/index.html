@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Senior SWE Prep</title>
+<meta name="claude:search" content="A self-paced study handbook for senior software engineer interviews in five tracks: backend and infrastructure, system design, Java, Spring Boot, and AI and LLMs. Each module has spoken 30-second and 2-minute answers, deep dives, comparison tables, architecture and request-flow diagrams, and practice questions with hidden answers. A sidebar lists every module, search covers all of them, and progress shows as stops on transit-map lines. Like an interview handbook or documentation site laid out as a route map.">
+<meta name="description" content="Senior software engineer interview programme: backend and infrastructure, system design, Java, Spring Boot, and AI.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect width='26' height='26' rx='7' fill='%232b4fb8'/%3E%3Cpath d='M6 17h14' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='17' r='2.6' fill='%23d1166a' stroke='white' stroke-width='1.6'/%3E%3Ccircle cx='13' cy='17' r='2.6' fill='%23d1166a' stroke='white' stroke-width='1.6'/%3E%3Ccircle cx='18' cy='17' r='2.6' fill='%232b4fb8' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f141c" media="(prefers-color-scheme: dark)">
+<script>
+  // Apply saved reading settings before first paint (no flash of the wrong theme).
+  try {
+    const p = JSON.parse(localStorage.getItem('sswe-prefs-v1') || '{}');
+    if (['light', 'paper', 'dark'].includes(p.scheme)) document.documentElement.dataset.scheme = p.scheme;
+    if (['s', 'l'].includes(p.size)) document.documentElement.dataset.size = p.size;
+  } catch (e) { /* storage unavailable: defaults apply */ }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<style>
+{{STYLES}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <a class="brand" href="#overview">
+    <svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="var(--brand)"/><path d="M6 17h14" stroke="var(--on-brand)" stroke-width="2.4" stroke-linecap="round"/><circle cx="8" cy="17" r="2.6" fill="var(--route)" stroke="var(--on-brand)" stroke-width="1.6"/><circle cx="13" cy="17" r="2.6" fill="var(--route)" stroke="var(--on-brand)" stroke-width="1.6"/><circle cx="18" cy="17" r="2.6" fill="var(--brand)" stroke="var(--on-brand)" stroke-width="1.6"/><path d="M8 9h10" stroke="var(--on-brand)" stroke-width="2.4" stroke-linecap="round" opacity=".55"/></svg>
+    <span>Senior SWE Prep<small>Interview programme</small></span>
+  </a>
+  <button class="search-trigger" id="search-btn" type="button" aria-haspopup="dialog" aria-label="Search all modules">
+    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <span>Search all modules</span><kbd>/</kbd>
+  </button>
+  <div class="topbar-end">
+    <button class="icon-btn" id="prefs-btn" type="button" aria-label="Reading settings" aria-haspopup="true" aria-expanded="false" aria-controls="prefs">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19 9 5l5 14M5.8 14h6.4M15 19l3.2-8 3.2 8M16 16.6h4.4"/></svg>
+    </button>
+  </div>
+</header>
+<div class="readbar" id="readbar" aria-hidden="true"></div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Programme">
+    <nav id="nav" aria-label="Tracks and modules"></nav>
+  </aside>
+  <div class="scrim" id="scrim" aria-hidden="true"></div>
+  <main id="main" tabindex="-1">
+    <noscript><p>This study site needs JavaScript to show its modules.</p></noscript>
+    <p class="empty" id="loading">Loading the programme…</p>
+  </main>
+</div>
+
+<div class="prefs" id="prefs" role="dialog" aria-label="Reading settings" hidden>
+  <fieldset>
+    <legend>Theme</legend>
+    <div class="seg">
+      <label><input type="radio" name="scheme" value="system"><span>System</span></label>
+      <label><input type="radio" name="scheme" value="light"><span>Light</span></label>
+      <label><input type="radio" name="scheme" value="paper"><span>Paper</span></label>
+      <label><input type="radio" name="scheme" value="dark"><span>Dark</span></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Text size</legend>
+    <div class="seg">
+      <label><input type="radio" name="size" value="s"><span>Small</span></label>
+      <label><input type="radio" name="size" value="m"><span>Medium</span></label>
+      <label><input type="radio" name="size" value="l"><span>Large</span></label>
+    </div>
+  </fieldset>
+</div>
+
+<dialog class="search-dlg" id="search" aria-label="Search all modules">
+  <div class="search-box">
+    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="search-input" type="search" placeholder="Search Kafka, idempotency, Karpenter, RAG…" autocomplete="off" spellcheck="false"
+           role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list" aria-label="Search all modules">
+    <kbd>Esc</kbd>
+  </div>
+  <div class="results" id="search-results" role="listbox" aria-label="Results"></div>
+  <div class="search-foot" aria-hidden="true">
+    <span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>/</kbd> or <kbd>Ctrl K</kbd> search from anywhere</span>
+  </div>
+</dialog>
+
+<dialog class="zoom-dlg" id="zoom" aria-label="Diagram">
+  <div class="zoom-head"><span id="zoom-title">Diagram</span>
+    <button class="icon-btn" type="button" data-action="close-zoom" aria-label="Close diagram">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="zoom-body" id="zoom-body"></div>
+</dialog>
+
+{{DATA}}
+{{TEMPLATES}}
+<script>
+{{SCRIPT}}
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "senior-swe-prep",
+  "private": true,
+  "type": "module",
+  "description": "Static study site for senior software engineer interviews, built from markdown tracks into one index.html.",
+  "scripts": {
+    "build": "node build/build.mjs"
+  },
+  "dependencies": {
+    "highlight.js": "11.9.0",
+    "marked": "12.0.2"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "order": 4,
+  "name": "Spring Boot",
+  "tab": "Spring Boot",
+  "unit": "Day",
+  "blurb": "Spring Boot end to end: auto-configuration, MVC and WebFlux, Spring Data, Security, Kafka and SQS, Spring Cloud, Actuator, testing and the Boot 3 migration.",
+  "groups": {
+    "1": "Boot foundations",
+    "2": "Web: MVC and reactive",
+    "3": "Spring Data",
+    "4": "Spring Security",
+    "5": "Messaging, batch and scheduling",
+    "6": "Microservices with Spring Cloud",
+    "7": "Operations and testing",
+    "8": "Migration and mock round"
+  }
+}

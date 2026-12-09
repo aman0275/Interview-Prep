@@ -1,10 +1,11 @@
 // Build-time SVG diagrams for ```flow (architecture) and ```seq (request flow) code blocks.
-// Syntax is documented in build/AUTHORING.md. Colours come from CSS variables in template.html,
-// so diagrams follow light and dark mode.
+// Syntax is documented in docs/AUTHORING.md. Colours come from CSS variables in site/styles.css,
+// so diagrams follow the reader's theme. Text widths come from real font metrics (font-metrics.mjs).
+import { nodeTextWidth, labelTextWidth } from './font-metrics.mjs';
 let uid = 0;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const NW = s => s.length * 7.0;   // node text width, 13px
-const LW = s => s.length * 5.6;   // edge / message label width, 11.5–12px
+const NW = nodeTextWidth;     // node text width (13px semibold)
+const LW = labelTextWidth;    // edge / message label width (11.5px medium)
 const r1 = n => Math.round(n * 10) / 10;
 
 function wrap(label, max = 22) {
@@ -157,7 +158,9 @@ export function flow(src) {
   } else {
     let y = 0;
     const rowY = [], rowH = [];
-    ranks.forEach((r, i) => { if (i > 0) y += 58; rowH[i] = Math.max(...r.map(n => n.h)); rowY[i] = y; y += rowH[i]; });
+    // rows get taller when three or more labelled edges cross the same gap, so their labels can stagger
+    const labelsInto = r => fwd.filter(e => e.b.rank === r && e.label).length;
+    ranks.forEach((r, i) => { if (i > 0) y += 58 + 16 * Math.max(0, labelsInto(i) - 2); rowH[i] = Math.max(...r.map(n => n.h)); rowY[i] = y; y += rowH[i]; });
     const HG = 30;
     const rowW = ranks.map(r => r.reduce((s, n) => s + n.w, 0) + HG * (r.length - 1));
     const W0 = Math.max(...rowW);
@@ -200,21 +203,38 @@ export function flow(src) {
   list.forEach(n => boxes.push([n.x, n.y, n.x + n.w, n.y + n.h]));
   const edgeSvg = [], labelSvg = [];
   const detours = [0, 0];
+  // Edge labels: try the middle of the edge first, then slide along it (and then along its other
+  // side) until the label is clear of nodes and of labels already placed. If nowhere is clear, the
+  // middle wins.
+  const nodeBoxes = list.map(n => [n.x, n.y - (n.kind === 'worker' ? 5 : 0), n.x + n.w + (n.kind === 'worker' ? 5 : 0), n.y + n.h]);
+  const placed = [];
+  const clash = (b, others, pad) => others.some(o => b[0] < o[2] + pad && b[2] > o[0] - pad && b[1] < o[3] + pad && b[3] > o[1] - pad);
+  const placeLabel = (text, at) => {
+    let first = null;
+    for (const flip of [false, true]) for (const t of [0.5, 0.4, 0.6, 0.32, 0.68, 0.25, 0.75]) {
+      const { x, y, anchor } = at(t, flip);
+      const L = labelBox(text, x, y, anchor);
+      first = first || L;
+      if (!clash(L.box, placed, 2) && !clash(L.box, nodeBoxes, 1)) { placed.push(L.box); return L; }
+    }
+    placed.push(first.box);
+    return first;
+  };
   edges.forEach(e => {
     const { a, b } = e;
     let p, lab = null, poly = null;
     if (e.kind === 'self') {
       const x = a.x + a.w, y = a.y + a.h / 2;
       p = [[x, y - 8], [x + 40, y - 30], [x + 40, y + 30], [x, y + 8]];
-      if (e.label) lab = { x: x + 36, y, anchor: 'start' };
+      if (e.label) lab = () => ({ x: x + 36, y, anchor: 'start' });
     } else if (e.kind === 'adj') {
       if (LR) { const up = a.y < b.y; const y0 = up ? a.y + a.h : a.y, y3 = up ? b.y : b.y + b.h; const x0 = a.x + a.w / 2, x3 = b.x + b.w / 2; p = [[x0, y0], [x0, (y0 + y3) / 2], [x3, (y0 + y3) / 2], [x3, y3]]; }
       else { const lt = a.x < b.x; const x0 = lt ? a.x + a.w : a.x, x3 = lt ? b.x : b.x + b.w; const y0 = a.y + a.h / 2, y3 = b.y + b.h / 2; p = [[x0, y0], [(x0 + x3) / 2, y0], [(x0 + x3) / 2, y3], [x3, y3]]; }
-      if (e.label) { const m = bez(p, 0.5); lab = LR ? { x: m[0] + 6, y: m[1], anchor: 'start' } : { x: m[0], y: m[1] - 12, anchor: 'middle' }; }
+      if (e.label) lab = t => { const m = bez(p, t); return LR ? { x: m[0] + 6, y: m[1], anchor: 'start' } : { x: m[0], y: m[1] - 12, anchor: 'middle' }; };
     } else if (e.kind === 'same') {
       const [x0, y0] = P(e, 'a'), [x3, y3] = P(e, 'b');
       p = LR ? [[x0, y0], [x0 + 46, y0], [x3 + 46, y3], [x3, y3]] : [[x0, y0], [x0, y0 + 46], [x3, y3 + 46], [x3, y3]];
-      if (e.label) { const m = bez(p, 0.5); lab = { x: m[0] + (LR ? 4 : 0), y: m[1] + (LR ? 0 : 10), anchor: LR ? 'start' : 'middle' }; }
+      if (e.label) lab = t => { const m = bez(p, t); return { x: m[0] + (LR ? 4 : 0), y: m[1] + (LR ? 0 : 10), anchor: LR ? 'start' : 'middle' }; };
     } else if (e.kind === 'fwd') {
       const [x0, y0] = P(e, 'a'), [x3, y3] = P(e, 'b');
       if (LR) {
@@ -226,15 +246,16 @@ export function flow(src) {
           const lx = (colStart + prevEnd) / 2;
           let lo = 0, hi = 1;
           for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; if (bez(p, mid)[0] < lx) lo = mid; else hi = mid; }
-          lab = { x: lx, y: bez(p, lo)[1], anchor: 'middle' };
+          const home = { x: lx, y: bez(p, lo)[1], anchor: 'middle' };   // centred in the gap between columns
+          lab = t => { if (t === 0.5) return home; const m = bez(p, t); return { x: m[0], y: m[1], anchor: 'middle' }; };
         }
       } else {
         const dy = Math.max(20, (y3 - y0) * 0.5);
         p = [[x0, y0], [x0, y0 + dy], [x3, y3 - dy], [x3, y3]];
-        if (e.label) {
-          const m = bez(p, 0.5), left = x3 < x0 - 4;
-          lab = { x: m[0] + (left ? -6 : 6), y: m[1], anchor: left ? 'end' : 'start' };
-        }
+        if (e.label) lab = (t, flip) => {
+          const m = bez(p, t), left = (x3 < x0 - 4) !== !!flip;     // flip: try the other side of the edge
+          return { x: m[0] + (left ? -6 : 6), y: m[1], anchor: left ? 'end' : 'start' };
+        };
       }
       // long edges that would cut through boxes are routed around the side
       const mids = list.filter(n => n.rank > a.rank && n.rank < b.rank);
@@ -256,8 +277,8 @@ export function flow(src) {
         const sd = useLow ? lowS - 12 * (detours[0] - 1) : highS + 12 * (detours[1] - 1);
         poly = LR ? [[x0, y0], [g1, y0], [g1, sd], [g2, sd], [g2, y3], [x3, y3]]
                   : [[x0, y0], [x0, g1], [sd, g1], [sd, g2], [x3, g2], [x3, y3]];
-        if (e.label) lab = LR ? { x: (g1 + g2) / 2, y: sd, anchor: 'middle' }
-                              : { x: sd + (useLow ? -6 : 6), y: (g1 + g2) / 2, anchor: useLow ? 'end' : 'start' };
+        if (e.label) lab = () => (LR ? { x: (g1 + g2) / 2, y: sd, anchor: 'middle' }
+                                     : { x: sd + (useLow ? -6 : 6), y: (g1 + g2) / 2, anchor: useLow ? 'end' : 'start' });
       }
     } else { // back
       const [x0, y0] = P(e, 'a'), [x3, y3] = P(e, 'b');
@@ -272,7 +293,7 @@ export function flow(src) {
         const xc = (4 * left - (x0 + x3) / 2) / 3;
         p = [[x0, y0], [xc, y0], [xc, y3], [x3, y3]];
       }
-      if (e.label) { const m = bez(p, 0.5); lab = { x: m[0], y: m[1], anchor: 'middle' }; }
+      if (e.label) lab = t => { const m = bez(p, t); return { x: m[0], y: m[1], anchor: 'middle' }; };
     }
     const async = e.type === '-->';
     let d;
@@ -295,7 +316,7 @@ export function flow(src) {
     }
     const mk = `url(#${async ? 'b' : 'a'}${id})`;
     edgeSvg.push(`<path class="e${async ? ' as' : ''}" d="${d}" marker-end="${mk}"${e.type === '<->' ? ` marker-start="${mk}"` : ''}/>`);
-    if (lab) { const L = labelBox(e.label, lab.x, lab.y, lab.anchor); labelSvg.push(L.svg); boxes.push(L.box); }
+    if (lab) { const L = placeLabel(e.label, lab); labelSvg.push(L.svg); boxes.push(L.box); }
   });
 
   list.forEach(n => {

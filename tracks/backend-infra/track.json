@@ -1,0 +1,123 @@
+{
+  "order": 1,
+  "name": "Backend and infrastructure",
+  "tab": "Backend & infra",
+  "unit": "Week",
+  "blurb": "Kafka, SQS, distributed systems, databases, Kubernetes, Karpenter, Helm, Terraform, AWS and observability.",
+  "groups": {
+    "1": "Messaging and distributed systems",
+    "2": "Scaling and data",
+    "3": "Kubernetes and platform",
+    "4": "Infrastructure, AWS and design"
+  },
+  "modules": {
+    "00-start": {
+      "group": 1,
+      "short": "Start here"
+    },
+    "01-messaging": {
+      "group": 1,
+      "short": "Messaging basics"
+    },
+    "02-kafka": {
+      "group": 1,
+      "short": "Kafka"
+    },
+    "03-aws-messaging": {
+      "group": 1,
+      "short": "AWS messaging"
+    },
+    "04-brokers-compared": {
+      "group": 1,
+      "short": "Brokers compared"
+    },
+    "05-distributed-fundamentals": {
+      "group": 1,
+      "short": "Distributed fundamentals"
+    },
+    "06-distributed-patterns": {
+      "group": 1,
+      "short": "Distributed patterns"
+    },
+    "07-scaling": {
+      "group": 2,
+      "short": "Scaling"
+    },
+    "08-caching-redis": {
+      "group": 2,
+      "short": "Caching and Redis"
+    },
+    "09-rate-limiting": {
+      "group": 2,
+      "short": "Rate limiting"
+    },
+    "10-databases": {
+      "group": 2,
+      "short": "Databases"
+    },
+    "11-database-scaling": {
+      "group": 2,
+      "short": "Database scaling"
+    },
+    "12-reliability": {
+      "group": 2,
+      "short": "Reliability"
+    },
+    "13-k8s-architecture": {
+      "group": 3,
+      "short": "K8s architecture"
+    },
+    "14-k8s-workloads": {
+      "group": 3,
+      "short": "K8s workloads"
+    },
+    "15-k8s-operations": {
+      "group": 3,
+      "short": "K8s operations"
+    },
+    "16-k8s-ecosystem": {
+      "group": 3,
+      "short": "K8s ecosystem"
+    },
+    "17-karpenter": {
+      "group": 3,
+      "short": "Karpenter"
+    },
+    "18-helm-kustomize": {
+      "group": 3,
+      "short": "Helm and Kustomize"
+    },
+    "19-terraform": {
+      "group": 4,
+      "short": "Terraform"
+    },
+    "20-cicd": {
+      "group": 4,
+      "short": "CI/CD"
+    },
+    "21-aws": {
+      "group": 4,
+      "short": "AWS core"
+    },
+    "22-observability": {
+      "group": 4,
+      "short": "Observability"
+    },
+    "23-backend": {
+      "group": 4,
+      "short": "Backend"
+    },
+    "24-system-design": {
+      "group": 4,
+      "short": "System design"
+    },
+    "25-senior-questions": {
+      "group": 4,
+      "short": "Senior questions"
+    },
+    "26-question-bank": {
+      "group": 4,
+      "short": "Question bank"
+    }
+  }
+}

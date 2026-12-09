@@ -1,0 +1,24 @@
+{
+  "order": 2,
+  "name": "System design",
+  "tab": "System design",
+  "unit": "Day",
+  "blurb": "From the interview framework and building blocks to full designs of WhatsApp, Instagram, Netflix, Uber, payments and more.",
+  "groups": {
+    "1": "Interview game plan",
+    "2": "Principles and networking",
+    "3": "Real-time and the edge",
+    "4": "Storing and scaling data",
+    "5": "Distributed toolkit",
+    "6": "Architecture and data pipelines",
+    "7": "Patterns and technologies",
+    "8": "Warm-up designs",
+    "9": "Messaging designs",
+    "10": "Feeds and media",
+    "11": "Location and money",
+    "12": "Bookings and files",
+    "13": "Infrastructure designs",
+    "14": "Analytics and collaboration",
+    "15": "Mock interviews"
+  }
+}
