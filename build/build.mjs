@@ -78,6 +78,11 @@ for (const t of tracks) {
   }
 }
 
+// Reading order is track order, then day/week, then file name: a module can move to a later day
+// without renaming its file (renaming would change its id and lose saved progress).
+const trackRank = new Map(tracks.map((t, i) => [t.id, i]));
+modules.sort((a, b) => trackRank.get(a.track) - trackRank.get(b.track) || a.group - b.group || (a.id < b.id ? -1 : 1));
+
 // ---- assemble the page --------------------------------------------------------------------------
 const trackMeta = tracks.map(({ id, name, tab, unit, blurb, groups }) => ({ id, name, tab, unit, blurb, groups }));
 const json = v => JSON.stringify(v).replace(/</g, '\\u003c');      // safe inside <script>

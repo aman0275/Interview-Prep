@@ -52,6 +52,8 @@
   --rule: light-dark(#1b7a4b, #6fd39c);     --rule-bg: light-dark(#ebf7f0, #12261d);
   --analogy: light-dark(#6047c4, #b6a6ff);  --analogy-bg: light-dark(#f4f1fe, #211b39);
   --trap: light-dark(#be2836, #ff8d95);     --trap-bg: light-dark(#fff1f2, #2e171b);
+  --real: light-dark(#0b6e79, #5fd0dc);    --real-bg: light-dark(#e9f6f7, #0f2629);
+  --recap: light-dark(#3d4a5f, #c3ccdb);   --recap-bg: light-dark(#f1f3f7, #1a202b);
   --q: light-dark(#d1166a, #ff6fa8);
 
   --hl-keyword: light-dark(#8a2fc4, #cf9bff);
@@ -365,6 +367,15 @@ main { padding: clamp(24px, 3.5vw, 48px) var(--gutter) 80px; outline: none; cont
 .callout-rule, .k-rule { --c: var(--rule); --c-bg: var(--rule-bg); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E"); }
 .callout-analogy, .k-analogy { --c: var(--analogy); --c-bg: var(--analogy-bg); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z'/%3E%3C/svg%3E"); }
 .callout-trap, .k-trap { --c: var(--trap); --c-bg: var(--trap-bg); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E"); }
+.callout-real, .k-real { --c: var(--real); --c-bg: var(--real-bg); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E"); }
+.callout-recap, .k-recap { --c: var(--recap); --c-bg: var(--recap-bg); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18l-6-4-6 4z'/%3E%3C/svg%3E"); }
+/* solution ladder: neutral card, the label carries the level */
+.callout-bad, .callout-good, .callout-great { --c-bg: var(--bg-soft); }
+.prose blockquote.callout-bad, .prose blockquote.callout-good, .prose blockquote.callout-great { border-left: 4px solid var(--c); }
+.callout-bad { --c: var(--trap); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='17' width='4' height='4' rx='1' fill=%27black%27/%3E%3Crect x='10' y='11' width='4' height='10' rx='1' /%3E%3Crect x='17' y='5' width='4' height='16' rx='1' /%3E%3C/svg%3E"); }
+.callout-good { --c: var(--story); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='17' width='4' height='4' rx='1' fill=%27black%27/%3E%3Crect x='10' y='11' width='4' height='10' rx='1' fill=%27black%27/%3E%3Crect x='17' y='5' width='4' height='16' rx='1' /%3E%3C/svg%3E"); }
+.callout-great, .k-ladder { --c: var(--rule); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='17' width='4' height='4' rx='1' fill=%27black%27/%3E%3Crect x='10' y='11' width='4' height='10' rx='1' fill=%27black%27/%3E%3Crect x='17' y='5' width='4' height='16' rx='1' fill=%27black%27/%3E%3C/svg%3E"); }
+.k-ladder { --c-bg: var(--bg-soft); }
 .k-q { --c: var(--q); --c-bg: var(--route-soft); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01'/%3E%3C/svg%3E"); }
 
 /* practice questions */

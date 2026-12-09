@@ -23,7 +23,8 @@ export const CALLOUTS = [
   ['from your work', 'story'],
   ['trap', 'trap'],
   ['rule of thumb', 'rule'],
-  ['analogy', 'analogy'],
+  ['analogy', 'analogy'], ['in the wild', 'real'], ['remember this', 'recap'],
+  ['bad', 'bad'], ['good', 'good'], ['great', 'great'],
 ];
 
 const escapeHtml = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

@@ -12,6 +12,9 @@ const LEGEND = [
   ['k-story', 'From your work', 'Where this showed up in your own projects: the story to tell.'],
   ['k-rule', 'Rule of thumb', 'The default to reach for, and when it stops being right.'],
   ['k-analogy', 'Analogy', 'A picture that makes the mechanism stick.'],
+  ['k-real', 'In the wild', 'How a real company met this problem, and what it chose.'],
+  ['k-ladder', 'Bad, good, great', 'Solutions in the order to present them: start simple, then improve.'],
+  ['k-recap', 'Remember this', 'The few lines to keep in your head after the module.'],
   ['k-trap', 'Trap', 'The mistake interviewers listen for.'],
   ['k-q', 'Practice questions', 'Scenarios with hidden answers. Answer first, then open.'],
 ];

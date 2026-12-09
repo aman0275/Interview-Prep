@@ -1,25 +1,38 @@
 # Design search autocomplete (typeahead) and a web crawler
-<!-- day: 13 | short: Autocomplete and crawler -->
+<!-- day: 16 | short: Autocomplete and crawler -->
 
-Two classic "search" designs. **Autocomplete** is about serving top suggestions for a prefix in under ~50 ms, built offline from query logs. **A web crawler** is about fetching billions of pages politely, without duplicates, and without getting trapped. **Patterns:** precomputation, scaling reads, batch pipelines, dedupe, queues and rate limiting.
+Two classic "search" designs, paired because both teach the same lesson: **do the heavy work ahead of time**. **Autocomplete** serves the top suggestions for a prefix in under ~50 ms, using an index built offline from query logs. **A web crawler** fetches billions of pages politely, without duplicates, and without getting trapped, to build the data a search engine indexes.
 
-## Part A: search autocomplete
+**Patterns:** precomputation · scaling reads · batch pipelines · deduplication · queues and rate limiting.
 
-### 1. Requirements
+## The story: every keystroke is a request
+
+Type "how to b" into a search box. In the time it takes your finger to reach the next key, the box has already suggested "how to boil an egg", "how to burp a baby" and "how to block a number". That's one request per keystroke, from hundreds of millions of people, each answered in a few tens of milliseconds. Nobody is computing "the most popular searches starting with *how to b*" at that moment: the answer was **computed hours ago** and is sitting in memory, waiting.
+
+The crawler's story is older. In 1994, an early web robot hammered a researcher's server so hard that he proposed a simple file, `robots.txt`, where websites could tell crawlers what to leave alone. Politeness has been a core crawler requirement ever since.
+
+> **In the wild** — The robots exclusion standard (`robots.txt`) began as that 1994 proposal by Martijn Koster and became an official internet standard in 2022. Search engines also publicly describe filtering autocomplete predictions for violent, hateful or dangerous content, which is why "filter unsafe suggestions" is a real requirement, not a nice-to-have.
+
+## Part A. Search autocomplete
+
+### Phase 1. Understand
 - As the user types, show the top 5–10 completions for the prefix, ranked by popularity (optionally personalised and fresh).
-- p99 latency under ~50 ms end to end, because it fires on every keystroke.
-- Scale: 10B searches/day; each search averages ~6 keystrokes → ~60B suggestion requests/day → ~700K/s average, over 1M/s peak.
+- **p99 under ~50 ms** end to end, because it fires on every keystroke.
+- **Numbers:** 10B searches a day × ~6 keystrokes = ~60B suggestion requests a day → **~700K a second**, over 1M at peak.
 - Suggestions can be minutes to hours stale; trending terms should appear within ~15 minutes.
 - Filter offensive or unsafe suggestions.
 
-### 2. Data structure: a trie with cached top-K
-- A **trie** stores characters along paths; every node is a prefix.
-- Naively, answering "top 5 for `sys`" means walking every descendant and sorting: far too slow.
-- **Precompute top-K at every node:** each node stores its 5–10 best completions with scores. A lookup is then O(length of prefix): walk to the node and return its list.
-- Memory grows (each node holds a list), so cap prefix length (e.g. 20 characters), store references instead of strings, and prune rare queries.
-- Alternative that's easier to operate: a **key-value map from prefix to top-K list** (`"sys" → [...]`) in Redis or a custom in-memory store. It's simply the flattened trie, and shards nicely by prefix.
+**Conclusion:** "A million requests a second with a 50 ms budget means each request must be a single in-memory lookup. All ranking work happens offline."
 
-### 3. Architecture
+### Phase 3. Design: the data structure
+
+> **Bad** — **`SELECT query FROM searches WHERE query LIKE 'sys%' ORDER BY count DESC LIMIT 5`** on every keystroke. Scans huge ranges and sorts per request: hopeless at a million a second.
+
+> **Good** — **A trie.** Characters along paths; every node is a prefix. But answering "top 5 for `sys`" means walking every descendant and sorting, which is still too slow for short prefixes with millions of completions.
+
+> **Great** — **A trie with top-K cached at every node,** or simply **a map from prefix to its top-K list** (`"sys" → [...]`), which is the flattened trie. A lookup is one walk or one key fetch. Memory is controlled by capping prefix length (say 20 characters), storing references instead of strings, and pruning rare queries. The prefix map shards neatly by prefix and fits in Redis or a custom in-memory store.
+
+> **Analogy** — A dictionary with thumb tabs, where each tab also has a sticky note listing the five most-looked-up words in that section. You don't read the section; you read the note.
 
 ```flow
 title: Autocomplete: offline build, online serve
@@ -41,36 +54,34 @@ b -> st : new snapshot
 st -> idx : load + swap
 ```
 
-### 4. The build pipeline (offline)
+### Phase 4. Deepen
+
+#### The build pipeline (offline)
 1. Search logs flow into a stream (Kafka).
-2. An aggregation job counts queries per time window (hourly batch, plus a streaming job for trending terms), applying time decay so recent queries count more.
-3. A builder generates prefix → top-K for all prefixes, applies filters (blocklists, safety), and writes an immutable snapshot.
-4. Serving nodes load the new snapshot in the background and **swap atomically** (blue/green data). No in-place updates on the hot path.
+2. An aggregation job counts queries per time window (hourly batch, plus streaming for trends), with **time decay** so recent queries count more.
+3. A builder generates prefix → top-K for all prefixes, applies filters (blocklists, safety models), and writes an **immutable snapshot**.
+4. Serving nodes load the new snapshot in the background and **swap atomically**. No in-place updates on the hot path.
 
-### 5. Serving (online)
-- Shard by prefix (first 1–2 characters, with hot prefixes like `a`, `s` split further) or replicate the whole index if it fits in memory (often it does after pruning).
-- **Short prefixes are the hottest and the most cacheable:** cache 1–3 character results at the CDN and in the browser for minutes.
-- Client side: **debounce** (wait ~100 ms after typing stops), cancel stale requests, and cache results per prefix in the session.
-- Personalisation: merge the global list with the user's recent searches at request time (small, per-user data).
+#### Serving (online)
+- Shard by prefix (first 1–2 characters, with hot prefixes like `a` and `s` split further), or replicate the whole index if it fits in memory after pruning (it often does).
+- **Short prefixes are the hottest and most cacheable:** cache 1–3 character results at the CDN and in the browser for minutes.
+- On the client: **debounce** (wait ~100 ms after typing pauses), cancel stale requests, and cache results per prefix for the session. This alone can cut requests by half or more.
+- **Personalisation:** merge the global list with the user's own recent searches at request time (small, per-user data).
 
-### 6. Freshness and trending
-- A streaming job (Flink) computes counts over the last 15–60 minutes and flags terms whose rate jumped versus their baseline. Trending entries are merged into results from a small separate index, rather than rebuilding the whole trie.
+#### Freshness and trending
+A streaming job (Flink) counts queries over the last 15–60 minutes and flags terms whose rate jumped versus their baseline. Trending entries come from a small separate index merged at request time, rather than rebuilding the whole structure.
 
-## Part B: web crawler
+## Part B. Web crawler
 
-### 1. Requirements
+### Phase 1. Understand
 - Start from seed URLs; download pages; extract links; repeat. Store content for indexing.
-- Scale: 1B pages per month → ~400 pages/s average; plan for ~1,000/s.
-- **Politeness:** respect `robots.txt` and don't overload any single host.
+- **Numbers:** 1B pages a month → ~400 pages a second on average; plan for ~1,000. ~100 KB of HTML per page → **100 TB a month**. The URL frontier holds billions of URLs: on disk with an in-memory front.
+- **Politeness:** respect `robots.txt`; never overload a single host.
 - **Dedupe:** don't fetch the same URL twice in a cycle; detect duplicate content at different URLs.
-- **Robustness:** survive spider traps, malformed HTML, slow servers.
-- **Freshness:** recrawl pages based on how often they change.
+- **Robustness:** survive spider traps, malformed HTML and slow servers.
+- **Freshness:** recrawl pages according to how often they change.
 
-### 2. Estimates
-- Average page 500 KB with resources, ~100 KB HTML → 1B × 100 KB = 100 TB/month of HTML.
-- URL frontier holds billions of URLs: it lives on disk with an in-memory front.
-
-### 3. Architecture
+### Phase 3. Design
 
 ```flow
 title: Web crawler pipeline
@@ -92,29 +103,35 @@ p -> ud : new links
 ud -> fr : unseen URLs
 ```
 
-### 4. The URL frontier: priority and politeness
-- **Front queues (priority):** URLs are scored (page importance such as PageRank, change frequency, depth) and placed in priority queues.
-- **Back queues (politeness):** each back queue holds URLs for **one host**; a heap records the earliest time each host may be fetched again (e.g. 1 request per second per host, or the robots `Crawl-delay`). A fetcher takes the host whose time has come, fetches one URL, and pushes the host back with its next allowed time.
-- This guarantees we never hammer a single site even with thousands of fetcher threads.
+### Phase 4. Deepen
 
-### 5. Dedupe
-- **URL dedup:** normalise URLs (lowercase host, strip fragments and tracking parameters, sort query params), then check a **Bloom filter** of seen URLs (billions of entries in a few GB; occasional false positives skip a page, which is acceptable). Backed by a durable store for exact checks if needed.
-- **Content dedup:** hash page content (exact duplicates), and **SimHash/MinHash** for near-duplicates (same article with different ads), comparing fingerprints with a small Hamming distance.
+#### Deep dive 1: the URL frontier (priority and politeness)
 
-### 6. Robustness and traps
-- **Spider traps:** infinite calendars, session IDs in URLs, endlessly nested paths. Limit URL length and depth per host, cap pages per host per cycle, and detect repeating path patterns.
-- Timeouts on connect and read, maximum page size, and content-type checks (skip binaries unless wanted).
-- Fetchers are stateless workers; a failed fetch goes back to the frontier with backoff. Checkpoint the frontier so a crash doesn't restart the crawl.
+> **Bad** — **One global FIFO queue.** A page with 500 links to the same site queues 500 consecutive fetches of that site: a thousand fetchers hit one small server at once. That's the 1994 story.
+
+> **Good** — **A per-host rate limit** checked before each fetch. Polite, but fetchers waste time picking URLs they then can't fetch, and important pages wait behind unimportant ones.
+
+> **Great** — **Two layers of queues.** **Front queues** order by priority (page importance such as PageRank, change frequency, depth). **Back queues** hold URLs for **one host each**, and a heap records the earliest time each host may be fetched again (say one request a second, or the robots `Crawl-delay`). A fetcher takes the host whose time has come, fetches one URL, and puts the host back with its next allowed time. Thousands of fetchers, and no site is ever hammered.
+
+#### Deep dive 2: dedupe
+- **URL dedupe:** normalise URLs (lowercase host, strip fragments and tracking parameters, sort query parameters), then check a **Bloom filter** of seen URLs: billions of entries in a few GB. A false positive skips one page, which is acceptable. Back it with a durable store for exact checks if needed.
+- **Content dedupe:** hash page content for exact duplicates, and **SimHash or MinHash** for near-duplicates (the same article with different ads), comparing fingerprints by small Hamming distance.
+
+#### Deep dive 3: robustness and traps
+- **Spider traps:** infinite calendars ("next month" forever), session IDs in URLs, endlessly nested paths. Limit URL length and depth per host, cap pages per host per cycle, detect repeating path patterns.
+- Connect and read timeouts, a maximum page size, content-type checks (skip binaries unless wanted).
+- Fetchers are stateless; a failed fetch returns to the frontier with backoff. Checkpoint the frontier so a crash doesn't restart the crawl.
 - **DNS** is a hidden bottleneck: cache resolutions and use asynchronous resolvers.
 
-### 7. Freshness
-- Recrawl priority based on observed change rate: news front pages hourly, static docs monthly. Use conditional GETs (`If-Modified-Since`, ETag) to skip unchanged pages cheaply.
+#### Deep dive 4: freshness
+Recrawl by observed change rate: news front pages hourly, static docs monthly. Use conditional GETs (`If-Modified-Since`, ETag) to skip unchanged pages cheaply.
 
-### 8. Distribution
-- Partition the frontier and fetchers **by host hash**, so all URLs for a host land on one crawler node. Politeness then stays a local decision, and the DNS and robots caches stay warm.
-- Discovered links for other hosts are forwarded to the owning node.
+#### Deep dive 5: distribution
+Partition the frontier and fetchers **by host hash**, so all URLs for one host land on one crawler node. Politeness becomes a local decision, and DNS and robots caches stay warm. Links to other hosts are forwarded to their owning node.
 
 > **From your work** — Two real hooks. Your emission-factor matching service is a search system: NER normalises free text, a bi-encoder retrieves candidates, a cross-encoder re-ranks, and per-category thresholds decide whether to accept, with a Voyager HNSW index for the GenAI fallback; match latency dropped from 8–13 ms to 2.3 ms. That's the "retrieve cheaply, rank precisely" structure every search system uses. And your ESG report pipeline includes a scraper that searches the NSE API and web search engines, then validates the PDFs it finds: a small, focused crawler where validation and dedup matter more than scale.
+
+> **Remember this** — Autocomplete: prefix → top-K, precomputed offline, immutable snapshots swapped atomically, CDN + browser cache for short prefixes, client debounce, a small trending index. Crawler: priority front queues + per-host back queues with a next-fetch heap, Bloom filter for URLs, SimHash for content, trap limits, partition by host.
 
 ## Say it
 
@@ -122,7 +139,7 @@ ud -> fr : unseen URLs
 
 > **30 seconds (crawler)** — A URL frontier with priority queues in front and per-host queues behind, where a heap enforces each host's next allowed fetch time. Stateless fetchers respect robots.txt, use a DNS cache and store raw pages in S3. Parsers extract links, normalise them and check a Bloom filter before adding them to the frontier; SimHash catches near-duplicate content. Partition everything by host hash, cap depth and pages per host to avoid traps, and recrawl by observed change rate.
 
-## Follow-up questions
+## Practice
 
 <details class="q"><summary>How would you update autocomplete when a big news event happens and people search a new term?</summary>
 
@@ -136,7 +153,17 @@ There are billions of URLs; an exact hash set would need hundreds of GB of RAM. 
 
 <details class="q"><summary>How do you avoid overloading a small website even with thousands of fetchers?</summary>
 
-All URLs for a host go to one back queue on one node (partitioned by host hash), and a heap stores the earliest next fetch time per host. Only one fetch per host is in flight at a time, respecting robots.txt Crawl-delay or a default of about one request per second, with adaptive slowdown when the site responds slowly or with 429/503.
+All URLs for a host go to one back queue on one node (partitioned by host hash), and a heap stores the earliest next fetch time per host. Only one fetch per host is in flight at a time, respecting robots.txt Crawl-delay or a default of about one request a second, with adaptive slowdown when the site responds slowly or with 429/503.
+</details>
+
+<details class="q"><summary>How much memory does the prefix → top-K index need, and how would you shrink it?</summary>
+
+Rough estimate: say 100M distinct queries worth keeping, average 20 characters, so up to ~2B prefixes before deduplication, but many prefixes are shared; a few hundred million unique prefixes × (10 suggestion IDs × 4–8 bytes) is tens of GB. Shrink it by pruning queries below a popularity threshold, capping prefix length at ~20 characters, storing suggestion IDs (into a separate string table) instead of strings, and dropping prefixes whose top-K equals their parent's. The result usually fits in memory on each serving node or across a handful of shards.
+</details>
+
+<details class="q"><summary>A crawler keeps fetching pages like /calendar?month=2391-04. What's happening and how do you stop it?</summary>
+
+A spider trap: a page that generates links to infinitely many "valid" pages. Stop it with per-host limits (maximum pages per host per cycle, maximum URL depth and length), detection of repeating URL patterns where only a number changes, and lower priority for URLs that differ from already-fetched ones only by query parameters. Near-duplicate content detection (SimHash) also notices that the pages are essentially identical and deprioritises the pattern.
 </details>
 
 ## Traps

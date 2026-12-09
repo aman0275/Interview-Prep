@@ -1,31 +1,56 @@
 # Design Dropbox / Google Drive (file storage and sync)
-<!-- day: 12 | short: Dropbox / Drive -->
+<!-- day: 15 | short: Dropbox / Drive -->
 
-File sync looks like "upload to S3", but the real design is about **splitting files into blocks**, **uploading only what changed**, keeping **metadata strongly consistent** while blobs live in cheap object storage, and **syncing many devices** with conflict handling. **Patterns:** large blobs, metadata vs data separation, real-time updates, consistency.
+File sync sounds like "upload to S3", and that's the trap. The real design is about **splitting files into blocks**, **uploading only what changed**, keeping **metadata strongly consistent** while the bytes live in cheap object storage, and **syncing many devices** while handling conflicts.
 
-## 1. Requirements
+**Patterns:** large blobs · separating metadata from data · real-time updates · consistency.
 
-**Functional**
+## The story: one slide in a 2 GB deck
+
+Ravi is on a hotel Wi-Fi, editing a 2 GB sales deck with heavy videos. He fixes a typo on slide 4 and saves. If his sync app re-uploads the whole file, that's an hour of upload for one character, and if the Wi-Fi drops at 90%, he starts again. Meanwhile his colleague edits the same deck on her laptop. Whose version wins?
+
+A good sync system uploads a few megabytes in seconds, resumes cleanly if the connection drops, tells his other devices within seconds, and if two people edited the same file, keeps **both** versions rather than silently throwing one away.
+
+> **In the wild** — Dropbox's original insight was exactly this: split files into blocks, hash them, and upload only blocks the server doesn't already have. Dropbox started on Amazon S3 for the blocks and later moved most of its data to its own storage system (called Magic Pocket) once its scale made that cheaper, while keeping the same "metadata in a database, blocks in a blob store" split. It also rewrote its desktop sync engine from scratch years later because sync correctness, not storage, was the hardest part.
+
+## Phase 1. Understand
+
+### Features
 - Upload, download, delete and rename files and folders, from web, desktop and mobile.
 - Automatic sync across a user's devices; offline edits sync when back online.
-- Share files and folders with other users (view or edit); public links.
-- Version history; restore old versions; trash with recovery.
+- Share files and folders (view or edit); public links.
+- Version history and restore; trash with recovery.
 
-**Non-functional**
-- **Never lose data** (durability 11 nines via object storage replication).
+### Qualities
+- **Never lose data** (11 nines of durability through object storage replication).
 - Large files (up to 50 GB) with resumable uploads over unreliable networks.
-- Sync latency: changes visible on other devices within seconds.
-- Bandwidth efficiency: editing 1 MB of a 2 GB file must not re-upload 2 GB.
-- Read-after-write consistency for metadata: after an upload you must see the new file.
+- Changes visible on other devices within seconds.
+- Bandwidth-efficient: editing 1 MB of a 2 GB file must not re-upload 2 GB.
+- Read-after-write consistency for metadata: after an upload you see the new file.
 
-## 2. Estimates
-- 500M users, 100M daily active; each has ~2 devices.
-- 1B file changes/day → ~12K writes/s average, ~40K peak.
-- Average file 1 MB; total storage ~10s of exabytes, which is why deduplication matters.
-- Metadata: ~100 B files × ~1 KB row = 100 TB of metadata: sharded relational DB.
+### Numbers
+- 500M users, 100M daily active, ~2 devices each.
+- 1B file changes a day → **~12K writes a second**, ~40K at peak.
+- Average file 1 MB; total storage in the tens of exabytes, which is why deduplication matters.
+- Metadata: ~100B files × ~1 KB = **100 TB of metadata**: a sharded relational database.
 
-## 3. API
+**Conclusion:** "Two very different kinds of data: a huge volume of immutable bytes, and a smaller amount of metadata that must be strongly consistent. I'll store them separately."
+
+## Phase 2. Shape: entities and API
+
+```text
+files        file_id | namespace_id | parent_id | name | is_folder | latest_version | deleted | updated_at
+file_versions file_id | version | size | block_list [hash…] | author_device | created_at
+blocks       hash (SHA-256) | storage_key | size | ref_count
+namespaces   namespace_id | owner (user or shared folder)                     -- the shard key
+journal      namespace_id | seq (monotonic) | file_id | op | version           -- per-namespace change log
+acl          namespace_id or file_id | principal | role
 ```
+
+- **Blocks are content-addressed:** a block's key is the hash of its content. Two uploads of the same block store it once (dedup), and blocks never change, so caching and replication are trivial.
+- **Metadata is sharded by namespace** (a user's root or a shared folder), so a folder listing and its journal live on one shard.
+
+```http
 POST /files/uploads            {path, size, block_hashes[]}       -> {upload_id, missing_blocks[]}
 PUT  <presigned URL per block>                                     (client → object storage directly)
 POST /files/uploads/{id}/commit {base_version}                     -> {file_id, version} | 409 conflict
@@ -34,19 +59,13 @@ GET  /changes?cursor=          -> changes since cursor (long-poll or WebSocket n
 POST /shares {file_id, principal, role}
 ```
 
-## 4. Data model
-```
-files        file_id | namespace_id | parent_id | name | is_folder | latest_version | deleted | updated_at
-file_versions file_id | version | size | block_list [hash…] | author_device | created_at
-blocks       hash (SHA-256) | storage_key | size | ref_count
-namespaces   namespace_id | owner (user or shared folder)                     -- the shard key
-journal      namespace_id | seq (monotonic) | file_id | op | version           -- per-namespace change log
-acl          namespace_id or file_id | principal | role
-```
-- **Block storage is content-addressed:** the block key is the hash of its content. Two users uploading the same block store it once (dedup), and a block is immutable, so caching and replication are trivial.
-- **Metadata is sharded by namespace** (a user's root or a shared folder), so a folder listing and its journal live on one shard.
+## Phase 3. Design: grow it
 
-## 5. High-level design
+**Version 1:** upload the whole file through our API to S3; other devices poll every minute. Ravi waits an hour, restarts on every dropped connection, and his colleague's save silently overwrites his.
+
+**Version 2:** **blocks + hashes**, uploaded **directly** to object storage with presigned URLs; only missing blocks are sent.
+
+**Version 3:** a **metadata service** with versions and a **per-namespace journal**, a notification service that says "something changed", and **optimistic commits** that detect conflicts:
 
 ```flow
 title: File sync architecture
@@ -68,13 +87,10 @@ n --> d : "namespace changed"
 j --> w
 ```
 
-**Responsibilities**
-- **Client:** watches the local folder, splits files into blocks, hashes them, uploads missing blocks directly to object storage, commits metadata, and applies remote changes.
-- **Metadata service:** the source of truth for the namespace tree, versions and permissions. Strongly consistent (SQL transactions).
-- **Block store:** object storage holding immutable, content-addressed blocks.
+- **Client:** watches the local folder, splits files into blocks, hashes them, uploads missing blocks, commits metadata, applies remote changes.
+- **Metadata service:** the source of truth for the tree, versions and permissions; strongly consistent (SQL transactions).
+- **Block store:** object storage with immutable, content-addressed blocks.
 - **Notification service:** tells online devices "namespace X changed"; devices then pull the journal from their cursor.
-
-## 6. Request flow
 
 ```seq
 title: Uploading an edited file
@@ -91,45 +107,53 @@ Other device -> Metadata svc: GET /changes?cursor
 Other device -> Block store: download blocks 7, 12
 ```
 
-## 7. Deep dives
+## Phase 4. Deepen
 
 ### Deep dive 1: chunking, dedup and delta sync
-- Files are split into blocks (fixed 4 MB, or **content-defined chunking** with a rolling hash so inserting a byte near the start doesn't shift every block boundary).
-- The client sends the list of block hashes; the server answers which ones it doesn't have. Only missing blocks are uploaded. Editing a slide in a 2 GB deck uploads a few MB.
-- Dedup works across users too (same installer, same video) but raises privacy concerns (proving a file exists by uploading its hash); many providers dedup per user or per organisation only.
-- Compression per block before upload for text-like content.
+
+> **Bad** — **Upload whole files.** Every save re-sends everything; a dropped connection restarts from zero.
+
+> **Good** — **Fixed 4 MB blocks with hashes.** The client sends the hash list; the server replies with the missing ones; only those upload. Editing slide 4 uploads a few MB, and a crash just means re-asking which blocks are missing. But inserting a single byte near the start shifts every block boundary, so every hash changes.
+
+> **Great** — **Content-defined chunking.** Boundaries are chosen where a rolling hash of the content matches a pattern, so they move *with* the content and only blocks around the edit change. Add per-block compression for text-like content. Dedup across users saves storage but can leak information (uploading a hash proves a file exists elsewhere), so many providers dedup only per user or per organisation.
+
+> **Analogy** — A book stored chapter by chapter. Fix a typo in chapter 4 and you reprint chapter 4, not the whole book. Content-defined chunking is like ending chapters at natural scene breaks rather than every 50 pages, so adding a paragraph early on doesn't renumber every chapter after it.
 
 ### Deep dive 2: separating metadata from blobs
-- Blobs go **directly from client to object storage using presigned URLs**, so app servers never stream gigabytes. The metadata service only handles small JSON.
-- The commit is the moment of truth: a transaction writes the new `file_versions` row (with its block list), updates `files.latest_version`, and appends to the namespace journal. A version only becomes visible once all its blocks exist (the commit checks this).
-- Orphaned blocks (uploaded but never committed) are garbage-collected after a grace period by a reference-counting or mark-and-sweep job.
+- Blobs go **straight from the client to object storage with presigned URLs**; app servers never stream gigabytes and only handle small JSON.
+- The **commit** is the moment of truth: one transaction writes the new `file_versions` row (with its block list), moves `files.latest_version`, and appends to the namespace journal. The commit checks all blocks exist first, so a version is never visible with missing pieces.
+- Orphaned blocks (uploaded, never committed) are garbage-collected after a grace period by reference counting or mark-and-sweep.
 
-### Deep dive 3: sync protocol
-- Each namespace has a monotonic journal. A device stores a **cursor** (the last sequence number it applied) per namespace.
-- Online devices hold a WebSocket or long-poll; the server sends a tiny "namespace changed" signal (not the data). The device calls `GET /changes?cursor=…` and applies entries in order, downloading needed blocks.
-- Offline devices catch up from their cursor when they reconnect; if the cursor is too old (journal compacted), they do a full resync by comparing trees.
-- This "notify, then pull" design keeps the push layer simple and makes missed notifications harmless.
+### Deep dive 3: the sync protocol
 
-### Deep dive 4: conflicts
-- Commits are **optimistic**: the client says "this is v5 based on v4". If the server's latest is already v5 from another device, the commit is rejected with 409.
-- Dropbox-style resolution: keep both. The losing edit is saved as "report (conflicted copy from laptop).docx". No silent overwrites.
-- Google Docs avoids file-level conflicts for its native documents with real-time collaborative editing (see the Google Docs module); for arbitrary binary files, conflicted copies are the safe answer.
+> **Bad** — **Push full file contents to every device** when anything changes. Offline devices miss pushes, and a big change floods every laptop at once.
+
+> **Good** — **Devices poll** `/changes` every so often. Simple and correct, but slow (minutes) and wasteful.
+
+> **Great** — **Notify, then pull.** Each namespace has a monotonic journal; each device stores a **cursor** (last sequence applied). Online devices hold a WebSocket or long-poll and receive only a tiny "namespace changed" signal; they then call `GET /changes?cursor=…`, apply entries in order and download the blocks they need. Offline devices catch up from their cursor; if it's too old (the journal was compacted), they do a full resync by comparing trees. A missed notification is harmless, because the journal is the truth.
+
+### Deep dive 4: conflicts (Ravi and his colleague)
+- Commits are **optimistic**: the client says "this is v5, based on v4". If the server's latest is already v5 from another device, the commit gets a 409.
+- Dropbox-style resolution: **keep both**. The losing edit is saved as "deck (conflicted copy from Ravi's laptop).pptx". Nobody's work silently disappears.
+- Google Docs avoids file-level conflicts for its own documents with real-time collaborative editing ([Google Docs](#sd-28-google-docs)); for arbitrary binary files, conflicted copies are the safe answer.
 
 ### Deep dive 5: sharing and permissions
-- Sharing a folder creates (or mounts) a shared namespace; members' trees reference it. Permission checks happen in the metadata service on every request, and presigned URLs are short-lived and scoped to one block.
-- Public links are unguessable tokens mapped to a file and role, revocable, optionally expiring.
+- Sharing a folder creates (or mounts) a shared namespace that appears in members' trees. The metadata service checks permissions on every request; presigned URLs are short-lived and scoped to one block.
+- Public links are unguessable tokens mapped to a file and role, revocable and optionally expiring.
 
 ### Deep dive 6: large and resumable uploads
-- Block-level upload is already resumable: after a crash the client re-asks which blocks are missing.
-- For a single large object outside block storage, use S3 multipart upload: parts uploaded in parallel and retried independently, then completed.
+- Block-level upload is resumable by design: after a crash, ask again which blocks are missing.
+- For a single large object outside block storage, use S3 multipart upload: parts upload in parallel, retry independently, then complete.
 
-## 8. Failures and scaling
-- **Metadata hot spot:** a huge shared folder used by a whole company lives on one shard; split very large namespaces, cache folder listings, and rate-limit pathological clients (sync loops).
+## Wrap-up: failures, scaling and monitoring
+- **Metadata hot spot:** a company-wide shared folder lives on one shard; split very large namespaces, cache folder listings, and rate-limit runaway clients (sync loops).
 - **Notification layer down:** devices fall back to periodic polling of `/changes`; correctness is unaffected because the journal is the truth.
-- **Storage cost:** tier old versions and rarely accessed blocks to infrequent-access or archive classes; enforce version retention limits.
-- **Monitoring:** commit latency, 409 conflict rate, sync lag (journal head minus device cursors), upload failure rate by client version, orphan block bytes.
+- **Storage cost:** move old versions and rarely read blocks to infrequent-access or archive tiers; enforce version retention limits.
+- **Monitor:** commit latency, 409 conflict rate, sync lag (journal head minus device cursors), upload failure rate by client version, orphan block bytes.
 
 > **From your work** — Your platform handles file ingestion at real scale: about 89K file uploads with a 96.7% success rate, the largest at 267,408 records processed in 839 s, with SFTP drops processed as long-running jobs behind semaphores. Since the move from Azure Blob to S3, reads go through signed redirects, the same presigned-URL idea this design uses for blocks. At Hashedin you built a FileNet upload flow handling thousands of documents a week with file-type validation and failure handling. Both give you real answers for "how do you handle large or failed uploads?"
+
+> **Remember this** — Blocks in object storage (content-addressed, immutable, uploaded directly); metadata in sharded SQL (versions, tree, journal). Upload only missing blocks; content-defined chunking. Notify, then pull from a cursor. Optimistic commits; conflicts become conflicted copies.
 
 ## Say it
 
@@ -137,11 +161,11 @@ Other device -> Block store: download blocks 7, 12
 
 > **2 minutes** — I separate data from metadata. Blobs are immutable, content-addressed blocks in object storage, so they dedup for free and are trivially cacheable. Clients upload blocks directly with presigned URLs, so app servers never stream big files, and uploads are resumable because the client can always re-ask which blocks are missing. Content-defined chunking keeps edits small. The metadata service is the truth: a transaction writes the version row with its block list, moves the file's latest pointer, and appends to the namespace journal, after checking the client's base version, so a stale commit gets a 409 and becomes a conflicted copy. Sync is "notify, then pull": online devices get a tiny signal over WebSocket and fetch journal entries after their cursor; offline devices catch up the same way, and missed notifications are harmless. Sharing mounts a shared namespace with ACL checks on every call. Orphaned blocks are garbage-collected, and old versions move to cheaper storage tiers.
 
-## Follow-up questions
+## Practice
 
 <details class="q"><summary>Why not upload files through the API servers?</summary>
 
-Streaming gigabytes through app servers wastes their bandwidth, memory and connections, couples API latency to upload speed, and makes scaling expensive. Presigned URLs let the client talk to object storage directly, which is built for this; the API only authorises and records metadata. You lose a little control (validate after upload, e.g. by checking hashes and sizes at commit time).
+Streaming gigabytes through app servers wastes their bandwidth, memory and connections, couples API latency to upload speed, and makes scaling expensive. Presigned URLs let the client talk to object storage directly, which is built for this; the API only authorises and records metadata. You lose a little control, so validate after upload (check hashes and sizes at commit time).
 </details>
 
 <details class="q"><summary>Why content-defined chunking instead of fixed 4 MB blocks?</summary>
@@ -152,6 +176,16 @@ With fixed blocks, inserting one byte at the start of a file shifts every block 
 <details class="q"><summary>A user deletes a 10 GB folder by mistake. How do you support recovery and when do you actually free storage?</summary>
 
 Deletion is a metadata operation: mark files deleted (trash) and append to the journal. Versions and blocks stay. Restore just clears the flag. After the retention period, a background job removes version rows; block reference counts drop, and blocks with zero references (after a grace period, to avoid racing a concurrent upload of the same block) are deleted from object storage.
+</details>
+
+<details class="q"><summary>A laptop has been offline for three months. What happens when it reconnects?</summary>
+
+It asks for changes after its stored cursor. If the journal still holds entries that old, it applies them in order and downloads the needed blocks. If the journal has been compacted past its cursor, the server says "cursor too old", and the client does a full resync: it fetches the current tree, compares it with its local tree and local file hashes, downloads what's newer, uploads its own offline edits as commits based on the versions it last saw (which may produce conflicted copies), and then stores a fresh cursor.
+</details>
+
+<details class="q"><summary>How do you stop a buggy client from flooding the system with commits in a loop?</summary>
+
+Rate-limit commits per device and per namespace, with a clear error the client backs off on. Detect no-op commits (the new block list equals the current version's) and ignore them. Monitor commits per device and alert on outliers; ship a server-side kill switch that tells a client version to stop syncing. Loops often come from two devices "fixing" each other's changes, so conflict handling must never generate a new change automatically.
 </details>
 
 ## Traps

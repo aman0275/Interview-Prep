@@ -58,9 +58,28 @@ no `<!-- day -->` line.)
   | `> **Rule of thumb** — …` | default to reach for (green) |
   | `> **Analogy** — …` | picture that makes it stick (violet) |
   | `> **Trap** — …` | mistake to avoid (red) |
+  | `> **In the wild** — …` | how a real company met the problem (teal) |
+  | `> **Remember this** — …` | the few lines to keep after the module (slate) |
+  | `> **Bad** — …`, `> **Good** — …`, `> **Great** — …` | a solution ladder, presented in that order |
 
   Any other blockquote is a neutral note. The labels are matched by their start, so
   `**30 seconds (queue)**` works too (see `CALLOUTS` in `build/markdown.mjs`).
+  Only reuse "From your work" facts that are already in the knowledge base; never invent new ones.
+
+## Module templates (system design)
+
+Introduce one idea at a time, and always say *why it exists* before *how it works*.
+
+- **Concept modules:** a situation or story first (what goes wrong without the idea) → the idea in plain
+  words → an analogy → how it works → `In the wild` → `Rule of thumb` → `Remember this` → `Say it`
+  (30 seconds and 2 minutes) → practice questions → traps.
+- **Case studies** follow the interview's four phases: a short story of the product and the hard part →
+  **Understand** (features in and out, qualities, numbers, a one-line conclusion) → **Shape** (entities and
+  API) → **Design** (version 1, what breaks, the fix, then the diagram and request flows) → **Deepen**
+  (each deep dive as Bad / Good / Great) → wrap-up (bottlenecks, failures, monitoring) → `Remember this`
+  → `Say it` → practice → traps.
+- Module ids are file names and key saved progress: to move a module to another day, change its
+  `<!-- day -->` line, never its file name.
 - Practice questions: `<details class="q"><summary>Question</summary>`, a blank line, the answer in
   markdown, a blank line, `</details>`. Backticks inside the summary become code.
 - Code: always tag the fence with its language (`java`, `yaml`, `sql`, `json`, `hcl`, `bash`, …) so it

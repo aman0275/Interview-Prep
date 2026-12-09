@@ -1,15 +1,27 @@
 # Mock interviews, question bank and final cheat sheet
-<!-- day: 15 | short: Mocks and cheat sheet -->
+<!-- day: 18 | short: Mocks and cheat sheet -->
 
-Day 15 is practice, not reading. Do **two timed mocks** (45 minutes each, out loud, drawing as you go), score yourself with the rubric, then skim the question bank and cheat sheet. Everything here points back to the module where it's taught.
+Day 18 is for practice, not reading. Do **two timed mocks** (45 minutes each, out loud, drawing as you go), score yourself with the rubric, then skim the question bank and cheat sheet. Everything here points back to the module where it's taught.
+
+> **Analogy** — Reading about swimming doesn't make you a swimmer. You already know the strokes from Days 1–17; today you get in the pool, with a stopwatch.
 
 ## 1. How to run a mock on your own
 1. Pick a problem you haven't designed in this track (from the bank below). Set a 45-minute timer.
-2. Talk out loud as if the interviewer is there. Record yourself if you can; it's uncomfortable and extremely effective.
-3. Follow the seven steps from [the interview framework](#sd-01-interview-framework): requirements → estimates → API → data model → high-level design → deep dives → wrap-up.
+2. Talk out loud as if the interviewer is there. Record yourself if you can: it's uncomfortable and extremely effective.
+3. Follow the four phases from [How the interview works](#sd-01-interview-framework):
+
+| Phase | Time | What you produce |
+|---|---|---|
+| **1. Understand** | 5–8 min | Core features, what's out, the qualities that drive the design, a few numbers |
+| **2. Shape** | ~5 min | Core entities with access patterns, a small API |
+| **3. Design** | 10–15 min | The simplest working design, grown one requirement at a time |
+| **4. Deepen** | 15–20 min | The 2–3 hardest problems as bad → good → great; then a 2-minute wrap-up |
+
 4. Draw on paper or a whiteboard tool. Boxes for services, cylinders for stores, arrows numbered in request order.
-5. At 45 minutes stop, then score yourself with the rubric. Write down the one thing to fix next time.
-6. Better still: swap mocks with a friend or use a peer-mock platform. Being interrupted is part of the skill.
+5. At 45 minutes stop, score yourself with the rubric, and write down **the one thing to fix next time**.
+6. Better still, swap mocks with a friend or use a peer-mock platform. Being interrupted is part of the skill.
+
+> **Rule of thumb** — If you reach minute 20 without having said "the hard part here is…", stop and say it now. Deep dives are where seniors are judged.
 
 ## 2. Scoring rubric (senior level)
 
@@ -25,9 +37,12 @@ Day 15 is practice, not reading. Do **two timed mocks** (45 minutes each, out lo
 ## 3. Two worked mocks (compressed)
 
 ### Mock 1: design a rate limiter (as a service for many APIs)
-**Requirements:** limit requests per user, per API key and per IP; rules configurable per endpoint; distributed across 50 gateway nodes; adds under ~2 ms; returns 429 with `Retry-After`; fails open if the limiter store is down (configurable).
-**Estimates:** 1M requests/s total across gateways; 10M active keys; each counter ~100 B → ~1 GB in Redis.
-**Design:**
+
+**Understand.** Limit requests per user, per API key and per IP; rules configurable per endpoint; distributed across 50 gateway nodes; adds under ~2 ms; returns 429 with `Retry-After`; fails open if the limiter store is down (configurable). Numbers: 1M requests a second across gateways; 10M active keys; ~100 B per counter → ~1 GB in Redis.
+
+**Shape.** Entities: a rule (`scope, endpoint, limit, window`) and a counter (`key → tokens, last_refill`). No public API beyond the 429 response and its headers.
+
+**Design.**
 
 ```flow
 title: Distributed rate limiter
@@ -44,15 +59,25 @@ cfg --> g : rules
 g -> s : allowed
 ```
 
-**Deep dives:** algorithm choice (token bucket for bursts, sliding-window counter for smooth limits; see [edge and traffic](#sd-06-edge-traffic)); atomicity with a Lua script per check; hot keys (one big API key) handled with local pre-allocation of tokens per gateway; Redis failure policy (fail open for most APIs, fail closed for login and payment); headers (`X-RateLimit-Remaining`).
-**Senior moves:** separate rule evaluation from counting; measure and alert on 429 rates per client; rate limits are part of the API contract.
+**Deepen.**
+> **Bad** — An in-memory counter on each gateway: 50 gateways means 50× the intended limit.
+
+> **Good** — A shared Redis counter with `INCR` and `EXPIRE` (fixed window): correct across gateways, but allows double bursts at window edges, and read-then-write races without atomicity.
+
+> **Great** — A token bucket (bursts) or sliding-window counter (smooth limits) checked and consumed **atomically in a Lua script**; hot keys (one big API key) handled by pre-allocating batches of tokens to each gateway's local cache; a chosen failure policy (fail open for most APIs, fail closed for login and payment); and `X-RateLimit-Remaining` / `Retry-After` headers. See [The edge](#sd-06-edge-traffic).
+
+**Senior moves:** separate rule evaluation from counting; alert on 429 rates per client; treat limits as part of the API contract.
 
 ### Mock 2: design a hotel reservation system (like Booking.com)
-**Requirements:** search hotels by city and dates; view room types and prices; reserve a room type for a date range; pay; cancel. No overbooking (except a configurable overbooking percentage); search can be slightly stale.
-**Key insight:** it's the [ticket booking](#sd-23-ticket-booking) problem by room **type** and **date** instead of by seat. Inventory is `room_type_inventory(hotel_id, room_type_id, date, total, reserved)`.
-**Reservation:** in one transaction, for each night of the stay: `UPDATE … SET reserved = reserved + 1 WHERE … AND date = ? AND reserved + 1 <= total * 1.1`; all nights must succeed or roll back. Idempotency key on the reservation request.
-**Search:** Elasticsearch for hotel attributes and geo; availability from a cache refreshed by inventory events; the true check happens at reservation.
-**Deep dives:** concurrency (conditional update vs optimistic locking with a version column); payments as a saga with hold expiry; sharding by `hotel_id`; caching search results by city and date.
+
+**Understand.** Search hotels by city and dates; view room types and prices; reserve a room type for a date range; pay; cancel. No overbooking (except a configurable overbooking percentage); search may be slightly stale.
+
+**Key insight to say out loud:** "This is the [ticket booking](#sd-23-ticket-booking) problem by room **type** and **date** instead of by seat." Inventory is `room_type_inventory(hotel_id, room_type_id, date, total, reserved)`.
+
+**Design and deepen.**
+- **Reservation:** in one transaction, for each night of the stay: `UPDATE … SET reserved = reserved + 1 WHERE … AND date = ? AND reserved + 1 <= total * 1.1`; every night must succeed or the whole thing rolls back. An idempotency key on the request.
+- **Search:** Elasticsearch for hotel attributes and geo; availability from a cache refreshed by inventory events; the true check happens at reservation.
+- **Deep dives:** concurrency (conditional update vs optimistic locking with a version column); payment as a saga with hold expiry; sharding by `hotel_id`; caching search results by city and date.
 
 ## 4. Question bank: 30 problems and where to look
 
@@ -89,18 +114,20 @@ g -> s : allowed
 | Code judge (LeetCode) | Queues, isolation | Sandboxed workers, queueing, contest spikes | [sd-25](#sd-25-message-queue-scheduler), [sd-13](#sd-13-interview-patterns) |
 | Email service (Gmail) | Storage, search | Mailbox storage, indexing, spam pipeline | [sd-12](#sd-12-big-data), [sd-26](#sd-26-autocomplete-crawler) |
 
+**How to use it:** for a problem you haven't seen, find its closest relative in the table and say so in the interview ("this is the booking problem by date"). Interviewers reward recognising the pattern far more than knowing the product.
+
 ## 5. One-page cheat sheet
 
-**Numbers to know** (see [estimation](#sd-02-estimation))
-- 1 day ≈ 86,400 s ≈ 10^5 s. 1M/day ≈ 12/s. 1B/day ≈ 12K/s.
+**Numbers to know** (see [Estimation](#sd-02-estimation))
+- 1 day ≈ 86,400 s ≈ 10^5 s. 1M a day ≈ 12 a second. 1B a day ≈ 12K a second.
 - Memory read ~100 ns; SSD random read ~100 µs; same-region round trip ~0.5 ms; cross-continent ~150 ms.
-- One Postgres primary: thousands to low tens of thousands of simple writes per second. One Redis node: ~100K ops/s. One Kafka partition: ~10 MB/s.
+- One Postgres primary: thousands to low tens of thousands of simple writes a second. One Redis node: ~100K ops a second. One Kafka partition: ~10 MB/s.
 - Availability: 99.9% ≈ 8.8 hours of downtime a year; 99.99% ≈ 53 minutes.
 
-**Default choices (and when to deviate)**
-- Store: Postgres until you have a reason (scale of writes, access pattern by key only, global distribution) → DynamoDB or Cassandra.
-- Cache: Redis, cache-aside with TTL, plus jitter; invalidate on write for correctness-sensitive data.
-- Async: Kafka for streams, replay and multiple consumers; SQS for simple job queues with per-message retries.
+**Default choices (and when to deviate)** (see [Technology picks](#sd-14-technology-cheatsheet))
+- Store: Postgres until you have a reason (write scale, access by key only, global distribution) → DynamoDB or Cassandra.
+- Cache: Redis, cache-aside with TTL plus jitter; invalidate on write for correctness-sensitive data.
+- Async: Kafka for streams, replay and many consumers; SQS for simple job queues with per-message retries.
 - Search: Elasticsearch/OpenSearch fed by CDC. Blobs: S3 + CDN with presigned URLs.
 - Real-time: WebSockets for two-way; SSE for server push; long-poll as a fallback.
 
@@ -108,17 +135,19 @@ g -> s : allowed
 - Idempotency keys + unique constraints. Conditional updates / optimistic locking. Outbox for DB + event. Sagas with compensations. Fencing tokens with leases. Reconciliation jobs.
 
 **Things to say in every design**
-- What happens when each dependency is down. Where back-pressure lives. What you monitor and alert on. How you'd roll it out (feature flags, canary, migration). What you'd do differently at 10× scale.
+- What happens when each dependency is down. Where back-pressure lives. What you monitor and alert on. How you'd roll it out (feature flags, canary, migration). What you'd change at 10× scale.
+
+> **Remember this** — Four phases: understand, shape, design, deepen. Numbers that change decisions. Simple first, then grow. Name the hard part early and go deep on it with bad → good → great. Close with failures, monitoring and 10×.
 
 ## Say it
 
 > **Your closing line in any design** — "To summarise: the core flow is X, the hard parts were Y and Z and I handled them with A and B. The main risks are C, which I'd monitor with D. At 10× scale the first thing to change would be E."
 
-## Follow-up questions
+## Practice
 
 <details class="q"><summary>The interviewer says "Let's assume you have unlimited budget." How do you respond?</summary>
 
-Take the hint that they want to see the ideal design for scale or latency, but still justify choices: e.g. multi-region active-active with local writes and conflict resolution, more caching layers, dedicated clusters for hot tenants. Mention that cost still matters operationally (complexity, on-call burden), and say which pieces you'd still keep simple.
+Take the hint that they want to see the ideal design for scale or latency, but still justify choices: for example multi-region active-active with local writes and conflict resolution, more caching layers, dedicated clusters for hot tenants. Mention that cost still matters operationally (complexity, on-call burden), and say which pieces you'd still keep simple.
 </details>
 
 <details class="q"><summary>You've run out of time and haven't covered failures. What do you do?</summary>
@@ -131,9 +160,19 @@ Take 60 seconds to summarise: list the top failure modes (dependency down, node 
 Don't defend reflexively. Restate the requirement that drove the choice, acknowledge the trade-off they're pointing at, and compare honestly: "I chose Postgres for transactions on bookings; you're right that write volume on the event log is high, so I'd move just that table to Cassandra and keep bookings in Postgres." Showing you can update a decision with new information is a senior signal.
 </details>
 
+<details class="q"><summary>Halfway through, the interviewer changes a requirement: "Now it has to work across three regions." What do you do?</summary>
+
+Welcome it rather than restarting. Say which parts of the design are unaffected, then identify what the new requirement breaks: where writes happen (single home region per entity, or multi-leader with conflict resolution), what replicates asynchronously, how users are routed (GeoDNS), and what happens if a region fails. Pick one approach, name its cost (latency for cross-region writes, or conflict handling), and update the diagram. Interviewers change requirements specifically to see whether you can adapt a design rather than recite one.
+</details>
+
+<details class="q"><summary>You get a problem you've never heard of, like "design a parking garage system" or "design a code-judge platform". How do you start?</summary>
+
+Run the same four phases, and in the Understand phase look for which familiar pattern it contains. A code judge is a job queue with sandboxed workers and a contest-time spike (the scheduler and flash-sale patterns). A parking garage booking is the reservation pattern. Say the mapping out loud: "the hard part looks like contention on a few scarce spots, so I'll treat it like seat holds". Then spend your deep dives on that part.
+</details>
+
 ## Traps
 
-- Memorising one "answer" per problem; interviewers change a requirement to see if you adapt.
+- Memorising one "answer" per problem; interviewers change a requirement to see whether you adapt.
 - Spending 20 minutes on requirements.
 - Going deep on something easy while the hard part goes unmentioned.
 - Never saying a number.
