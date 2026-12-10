@@ -570,7 +570,7 @@ dialog::backdrop { background: rgb(8 12 20 / .5); }
   <div class="zoom-body" id="zoom-body"></div>
 </dialog>
 
-<script type="application/json" id="data">{"tracks":[{"id":"backend-infra","name":"Backend and infrastructure","tab":"Backend & infra","unit":"Week","blurb":"Kafka, SQS, distributed systems, databases, Kubernetes, Karpenter, Helm, Terraform, AWS and observability.","groups":{"1":"Messaging and distributed systems","2":"Scaling and data","3":"Kubernetes and platform","4":"Infrastructure, AWS and design"}},{"id":"system-design","name":"System design","tab":"System design","unit":"Day","blurb":"Learn how systems grow one problem at a time, then apply it: building blocks explained with real stories, and full designs of WhatsApp, Instagram, Netflix, Uber, payments and more, plus deep dives on Redis, Kafka, latency metrics, data choices, auth and fault tolerance, and a reading guide to Alex Xu Vol. 1 & 2 and Arpit Bhayani.","groups":{"1":"Start here: how systems grow","2":"How the interview works","3":"The core trade-offs","4":"How services talk","5":"The edge and real-time","6":"Choosing a database","7":"Scaling and sizing data","8":"Distributed toolkit","9":"Architecture and data pipelines","10":"Patterns and technology picks","11":"Warm-up designs","12":"Messaging designs","13":"Feeds and media","14":"Location and money","15":"Bookings and files","16":"Infrastructure designs","17":"Analytics and collaboration","18":"Mock interviews","19":"Deep dives and resources"}},{"id":"java","name":"Java","tab":"Java","unit":"Day","blurb":"Modern Java, collections, the JVM and GC, concurrency, Spring Boot internals, JPA and production troubleshooting at senior depth.","groups":{"1":"Language and collections","2":"JVM and garbage collection","3":"Concurrency","4":"Spring Boot internals","5":"Data access","6":"Production services","7":"Performance and design","8":"Mock round","9":"LeetCode toolkit"}},{"id":"spring-boot","name":"Spring Boot","tab":"Spring Boot","unit":"Day","blurb":"Spring Boot end to end: auto-configuration, MVC and WebFlux, Spring Data, Security, Kafka and SQS, Spring Cloud, Actuator, testing and the Boot 3 migration.","groups":{"1":"Boot foundations","2":"Web: MVC and reactive","3":"Spring Data","4":"Spring Security","5":"Messaging, batch and scheduling","6":"Microservices with Spring Cloud","7":"Operations and testing","8":"Migration and mock round"}},{"id":"ai","name":"AI and LLMs","tab":"AI & LLMs","unit":"Day","blurb":"LLM fundamentals, RAG, agents, LLMs in production, ML systems and AI system design, then advanced depth: how LLMs work inside (with Karpathy's lectures), evaluation, accuracy, token and latency optimisation, scalable RAG, multi-agent systems, speech-to-text and end-to-end AI project architecture.","groups":{"1":"LLM foundations","2":"Retrieval and RAG","3":"Agents","4":"LLMs in production","5":"ML systems","6":"AI system design and mock","7":"Advanced: how LLMs work and how to measure them","8":"Advanced: accuracy, cost, latency and scalable RAG","9":"Advanced: agents, speech and full projects"}},{"id":"experience","name":"Your experience: interview answers","tab":"My experience","unit":"Day","blurb":"How to explain your own projects with confidence, and the common AI, system design, fault-tolerance, backend and behavioural questions answered with your real work, decisions, trade-offs and measured impact.","groups":{"1":"How to talk about your work","2":"Your projects, deep dives","3":"Questions answered with your work"}}],"modules":[{"id":"00-start","title":"Start here: how this programme works","short":"Start here","track":"backend-infra","group":1,"mins":8,"scenarios":0},{"id":"01-messaging","title":"Messaging foundations","short":"Messaging basics","track":"backend-infra","group":1,"mins":14,"scenarios":2},{"id":"02-kafka","title":"Apache Kafka","short":"Kafka","track":"backend-infra","group":1,"mins":43,"scenarios":14},{"id":"03-aws-messaging","title":"SQS, SNS, EventBridge and Kinesis","short":"AWS messaging","track":"backend-infra","group":1,"mins":27,"scenarios":8},{"id":"04-brokers-compared","title":"RabbitMQ, Redis Streams and the big comparison","short":"Brokers compared","track":"backend-infra","group":1,"mins":19,"scenarios":6},{"id":"05-distributed-fundamentals","title":"Distributed systems fundamentals","short":"Distributed fundamentals","track":"backend-infra","group":1,"mins":20,"scenarios":7},{"id":"06-distributed-patterns","title":"Distributed patterns","short":"Distributed patterns","track":"backend-infra","group":1,"mins":21,"scenarios":5},{"id":"07-scaling","title":"Scaling and load balancing","short":"Scaling","track":"backend-infra","group":2,"mins":17,"scenarios":4},{"id":"08-caching-redis","title":"Caching and Redis","short":"Caching and Redis","track":"backend-infra","group":2,"mins":17,"scenarios":5},{"id":"09-rate-limiting","title":"Rate limiting, throttling and back-pressure","short":"Rate limiting","track":"backend-infra","group":2,"mins":14,"scenarios":4},{"id":"10-databases","title":"Databases: models, indexing and transactions","short":"Databases","track":"backend-infra","group":2,"mins":22,"scenarios":5},{"id":"11-database-scaling","title":"Database scaling: replication, partitioning, sharding and pooling","short":"Database scaling","track":"backend-infra","group":2,"mins":16,"scenarios":6},{"id":"12-reliability","title":"Reliability: high availability, fault tolerance and disaster recovery","short":"Reliability","track":"backend-infra","group":2,"mins":14,"scenarios":5},{"id":"13-k8s-architecture","title":"Containers and Kubernetes architecture","short":"K8s architecture","track":"backend-infra","group":3,"mins":18,"scenarios":3},{"id":"14-k8s-workloads","title":"Kubernetes workloads, configuration, networking and storage","short":"K8s workloads","track":"backend-infra","group":3,"mins":16,"scenarios":5},{"id":"15-k8s-operations","title":"Kubernetes operations: resources, probes, scheduling, autoscaling, deployments and debugging","short":"K8s operations","track":"backend-infra","group":3,"mins":22,"scenarios":7},{"id":"16-k8s-ecosystem","title":"The Kubernetes ecosystem: CNI, CSI, CoreDNS, operators, service mesh and GitOps","short":"K8s ecosystem","track":"backend-infra","group":3,"mins":14,"scenarios":2},{"id":"17-karpenter","title":"Karpenter","short":"Karpenter","track":"backend-infra","group":3,"mins":15,"scenarios":6},{"id":"18-helm-kustomize","title":"Helm and Kustomize","short":"Helm and Kustomize","track":"backend-infra","group":3,"mins":12,"scenarios":3},{"id":"19-terraform","title":"Terraform and infrastructure as code","short":"Terraform","track":"backend-infra","group":4,"mins":17,"scenarios":6},{"id":"20-cicd","title":"CI/CD and deployment strategies","short":"CI/CD","track":"backend-infra","group":4,"mins":14,"scenarios":5},{"id":"21-aws","title":"AWS core services for backend engineers","short":"AWS core","track":"backend-infra","group":4,"mins":18,"scenarios":5},{"id":"22-observability","title":"Observability: metrics, logs, traces and alerting","short":"Observability","track":"backend-infra","group":4,"mins":15,"scenarios":4},{"id":"23-backend","title":"Backend engineering: APIs, auth, concurrency and architecture style","short":"Backend","track":"backend-infra","group":4,"mins":29,"scenarios":7},{"id":"24-system-design","title":"System design playbook","short":"System design","track":"backend-infra","group":4,"mins":23,"scenarios":5},{"id":"25-senior-questions","title":"The senior questions, answered","short":"Senior questions","track":"backend-infra","group":4,"mins":25,"scenarios":14},{"id":"26-question-bank","title":"Question bank, comparison cheat sheet and mock interviews","short":"Question bank","track":"backend-infra","group":4,"mins":28,"scenarios":53},{"id":"sd-00-zero-to-millions","title":"From one server to millions of users","short":"One server to millions","track":"system-design","group":1,"mins":21,"scenarios":6},{"id":"sd-01-interview-framework","title":"How the system design interview works, and how to run it","short":"Interview framework","track":"system-design","group":2,"mins":19,"scenarios":6},{"id":"sd-03-core-principles","title":"Core trade-offs: scalability, availability, reliability, latency and consistency","short":"Core principles","track":"system-design","group":3,"mins":17,"scenarios":6},{"id":"sd-04-networking-apis","title":"How services talk: networking and API design","short":"Networking and APIs","track":"system-design","group":4,"mins":17,"scenarios":5},{"id":"sd-05-realtime-communication","title":"Real-time: polling, SSE, WebSockets, webhooks and WebRTC","short":"Real-time","track":"system-design","group":5,"mins":12,"scenarios":5},{"id":"sd-06-edge-traffic","title":"The edge: load balancers, gateways and CDNs","short":"Edge and traffic","track":"system-design","group":5,"mins":14,"scenarios":5},{"id":"sd-07-storage-choices","title":"Choosing a database: data models, storage engines and object storage","short":"Storage choices","track":"system-design","group":6,"mins":16,"scenarios":5},{"id":"sd-02-estimation","title":"Back-of-the-envelope estimation, without the fear","short":"Estimation","track":"system-design","group":7,"mins":15,"scenarios":5},{"id":"sd-08-scaling-data","title":"Scaling data: replication, partitioning and consistent hashing","short":"Scaling data","track":"system-design","group":7,"mins":16,"scenarios":5},{"id":"sd-09-distributed-toolkit","title":"Distributed toolkit: IDs, clocks, consensus, locks and transactions","short":"Distributed toolkit","track":"system-design","group":8,"mins":17,"scenarios":5},{"id":"sd-10-data-structures-scale","title":"Data structures for scale: geo indexes, sketches, Merkle trees and CRDTs","short":"Data structures","track":"system-design","group":8,"mins":14,"scenarios":5},{"id":"sd-11-architecture-patterns","title":"Architecture patterns: monoliths, microservices, events, serverless and multi-region","short":"Architecture patterns","track":"system-design","group":9,"mins":16,"scenarios":5},{"id":"sd-12-big-data","title":"Data pipelines: batch, streaming, CDC, lakes and warehouses","short":"Data pipelines","track":"system-design","group":9,"mins":13,"scenarios":5},{"id":"sd-13-interview-patterns","title":"Twenty recurring interview patterns","short":"Interview patterns","track":"system-design","group":10,"mins":15,"scenarios":4},{"id":"sd-14-technology-cheatsheet","title":"Technology picks: what to reach for, and how to defend it","short":"Technology picks","track":"system-design","group":10,"mins":12,"scenarios":4},{"id":"sd-15-url-shortener","title":"Design a URL shortener (and Pastebin)","short":"URL shortener","track":"system-design","group":11,"mins":13,"scenarios":5},{"id":"sd-16-distributed-cache-kv","title":"Design a distributed cache and a key-value store","short":"Cache and KV store","track":"system-design","group":11,"mins":13,"scenarios":5},{"id":"sd-17-notification-service","title":"Design a notification service","short":"Notifications","track":"system-design","group":12,"mins":12,"scenarios":5},{"id":"sd-18-whatsapp","title":"Design WhatsApp (a chat system)","short":"WhatsApp","track":"system-design","group":12,"mins":13,"scenarios":5},{"id":"sd-19-instagram-news-feed","title":"Design Instagram (and a news feed)","short":"Instagram and feeds","track":"system-design","group":13,"mins":13,"scenarios":5},{"id":"sd-20-netflix-youtube","title":"Design Netflix and YouTube (video streaming)","short":"Netflix and YouTube","track":"system-design","group":13,"mins":11,"scenarios":5},{"id":"sd-21-uber-proximity","title":"Design Uber (ride hailing) and a proximity service","short":"Uber and proximity","track":"system-design","group":14,"mins":13,"scenarios":5},{"id":"sd-22-payment-system","title":"Design a payment system (and a digital wallet)","short":"Payments","track":"system-design","group":14,"mins":14,"scenarios":5},{"id":"sd-23-ticket-booking","title":"Design a ticket booking system (Ticketmaster / BookMyShow) and a flash sale","short":"Ticket booking","track":"system-design","group":15,"mins":13,"scenarios":5},{"id":"sd-24-dropbox-drive","title":"Design Dropbox / Google Drive (file storage and sync)","short":"Dropbox / Drive","track":"system-design","group":15,"mins":13,"scenarios":5},{"id":"sd-25-message-queue-scheduler","title":"Design a distributed message queue (Kafka) and a distributed job scheduler","short":"Queue and scheduler","track":"system-design","group":16,"mins":13,"scenarios":5},{"id":"sd-26-autocomplete-crawler","title":"Design search autocomplete (typeahead) and a web crawler","short":"Autocomplete and crawler","track":"system-design","group":16,"mins":11,"scenarios":5},{"id":"sd-27-leaderboard-metrics-adclick","title":"Design a leaderboard / top-K, a metrics monitoring system, and an ad-click aggregator","short":"Leaderboard, metrics, ads","track":"system-design","group":17,"mins":13,"scenarios":5},{"id":"sd-28-google-docs","title":"Design Google Docs (real-time collaborative editing)","short":"Google Docs","track":"system-design","group":17,"mins":12,"scenarios":5},{"id":"sd-29-mock-interviews","title":"Mock interviews, question bank and final cheat sheet","short":"Mocks and cheat sheet","track":"system-design","group":18,"mins":12,"scenarios":5},{"id":"sd-30-redis-internals","title":"Redis internals: why one thread is so fast, and how it stays up","short":"Redis internals","track":"system-design","group":19,"mins":17,"scenarios":6},{"id":"sd-31-kafka-internals","title":"Kafka and queues: the internals interviewers ask about","short":"Kafka internals","track":"system-design","group":19,"mins":13,"scenarios":5},{"id":"sd-32-latency-performance","title":"API latency and performance metrics: measuring speed honestly","short":"Latency and metrics","track":"system-design","group":19,"mins":11,"scenarios":5},{"id":"sd-33-data-decisions","title":"SQL vs NoSQL, sharding vs partitioning, and Bloom filters","short":"Data decisions","track":"system-design","group":19,"mins":16,"scenarios":6},{"id":"sd-34-auth-fault-tolerance","title":"Authentication, authorisation, fault tolerance and scalability","short":"Auth and fault tolerance","track":"system-design","group":19,"mins":14,"scenarios":5},{"id":"sd-35-books-and-resources","title":"Reading guide: Alex Xu Vol. 1 and 2, Arpit Bhayani, and what to study next","short":"Books and resources","track":"system-design","group":19,"mins":11,"scenarios":4},{"id":"java-01-language-modern","title":"Core Java for senior interviews: the language, generics and modern Java","short":"Language and modern Java","track":"java","group":1,"mins":11,"scenarios":4},{"id":"java-02-collections","title":"Java collections: internals, complexity and choosing the right one","short":"Collections","track":"java","group":1,"mins":9,"scenarios":4},{"id":"java-03-jvm-memory-gc","title":"The JVM: memory, class loading, JIT and garbage collection","short":"JVM and GC","track":"java","group":2,"mins":10,"scenarios":4},{"id":"java-04-concurrency-foundations","title":"Java concurrency foundations: threads, the memory model, locks and atomics","short":"Concurrency foundations","track":"java","group":3,"mins":11,"scenarios":4},{"id":"java-05-concurrency-practice","title":"Concurrency in practice: executors, CompletableFuture, back-pressure and virtual threads","short":"Concurrency in practice","track":"java","group":3,"mins":11,"scenarios":4},{"id":"java-06-spring-core","title":"Spring and Spring Boot internals: DI, proxies, transactions, events and lifecycle","short":"Spring internals","track":"java","group":4,"mins":11,"scenarios":4},{"id":"java-07-data-access","title":"Data access in Java: JPA/Hibernate internals, N+1, batching, pools and transactions","short":"Data access","track":"java","group":5,"mins":13,"scenarios":4},{"id":"java-08-production-services","title":"Production Spring services: APIs, security, caching, resilience, observability and testing","short":"Production services","track":"java","group":6,"mins":12,"scenarios":4},{"id":"java-09-performance-troubleshooting","title":"Performance and troubleshooting Java services in production","short":"Performance and troubleshooting","track":"java","group":7,"mins":10,"scenarios":3},{"id":"java-10-design-lld","title":"Object-oriented design and low-level design (LLD) rounds in Java","short":"OO design and LLD","track":"java","group":7,"mins":10,"scenarios":3},{"id":"java-11-question-bank","title":"Java mock round: rapid-fire questions, deep-dive prompts and a coding drill","short":"Java mock round","track":"java","group":8,"mins":12,"scenarios":30},{"id":"java-12-leetcode-data-structures","title":"LeetCode in Java: data structures and their methods","short":"LeetCode data structures","track":"java","group":9,"mins":25,"scenarios":6},{"id":"java-13-leetcode-algorithms","title":"LeetCode in Java: algorithm patterns with code","short":"LeetCode algorithms","track":"java","group":9,"mins":23,"scenarios":7},{"id":"java-14-leetcode-cheat-sheet","title":"LeetCode tips and tricks: the cheat sheet","short":"LeetCode cheat sheet","track":"java","group":9,"mins":18,"scenarios":6},{"id":"sb-01-boot-fundamentals","title":"Spring Boot fundamentals: what Boot adds, startup, auto-configuration and configuration","short":"Boot fundamentals","track":"spring-boot","group":1,"mins":10,"scenarios":4},{"id":"sb-02-configuration-aop","title":"Configuration classes, conditional beans and AOP in Spring Boot","short":"Configuration and AOP","track":"spring-boot","group":1,"mins":7,"scenarios":3},{"id":"sb-03-web-mvc","title":"Spring MVC in depth: request lifecycle, controllers, JSON, errors and HTTP clients","short":"Spring MVC","track":"spring-boot","group":2,"mins":9,"scenarios":3},{"id":"sb-04-webflux-reactive","title":"Reactive Spring: WebFlux, Reactor and when (not) to use it","short":"WebFlux and reactive","track":"spring-boot","group":2,"mins":7,"scenarios":3},{"id":"sb-05-spring-data","title":"Spring Data in practice: repositories, queries, projections, multiple data sources and Redis","short":"Spring Data","track":"spring-boot","group":3,"mins":10,"scenarios":3},{"id":"sb-06-security","title":"Spring Security in depth: the filter chain, authentication, authorisation and tenant isolation","short":"Spring Security","track":"spring-boot","group":4,"mins":11,"scenarios":4},{"id":"sb-07-messaging-batch-scheduling","title":"Messaging, batch and scheduling in Spring Boot: Spring Kafka, SQS, @Scheduled and Spring Batch","short":"Messaging, batch, scheduling","track":"spring-boot","group":5,"mins":12,"scenarios":4},{"id":"sb-08-spring-cloud-microservices","title":"Microservices with Spring Boot and Spring Cloud","short":"Spring Cloud microservices","track":"spring-boot","group":6,"mins":9,"scenarios":3},{"id":"sb-09-production-ops","title":"Running Spring Boot in production: Actuator, metrics, logging, shutdown, containers and startup","short":"Production operations","track":"spring-boot","group":7,"mins":10,"scenarios":4},{"id":"sb-10-testing","title":"Testing Spring Boot applications properly","short":"Testing","track":"spring-boot","group":7,"mins":9,"scenarios":4},{"id":"sb-11-migration-question-bank","title":"Boot 3 migration playbook and Spring Boot question bank","short":"Migration and question bank","track":"spring-boot","group":8,"mins":13,"scenarios":32},{"id":"ai-01-llm-fundamentals","title":"LLM fundamentals for backend engineers: tokens, transformers, inference and model choice","short":"LLM fundamentals","track":"ai","group":1,"mins":12,"scenarios":4},{"id":"ai-02-prompting-tools","title":"Prompting for production: structure, structured output, tool calling and long documents","short":"Prompting and tools","track":"ai","group":1,"mins":11,"scenarios":4},{"id":"ai-03-embeddings-rag","title":"Embeddings, vector search and RAG: retrieval that actually finds the right thing","short":"Embeddings and RAG","track":"ai","group":2,"mins":11,"scenarios":4},{"id":"ai-04-agents","title":"AI agents: the loop, tools, multi-agent design, guardrails and when not to use them","short":"Agents","track":"ai","group":3,"mins":11,"scenarios":4},{"id":"ai-05-llm-production","title":"LLMs in production: reliability, latency, cost, security and evaluation","short":"LLMs in production","track":"ai","group":4,"mins":11,"scenarios":4},{"id":"ai-06-ml-systems","title":"ML systems for backend engineers: training, serving, thresholds, forecasting and drift","short":"ML systems","track":"ai","group":5,"mins":12,"scenarios":4},{"id":"ai-07-ai-system-design","title":"AI system design: a framework and three worked designs","short":"AI system design","track":"ai","group":6,"mins":13,"scenarios":3},{"id":"ai-08-question-bank","title":"AI and LLM question bank, story map and mock round","short":"Question bank and mock","track":"ai","group":6,"mins":11,"scenarios":30},{"id":"ai-09-llm-internals","title":"How LLMs work inside: tokens, attention, training and inference","short":"LLM internals","track":"ai","group":7,"mins":18,"scenarios":6},{"id":"ai-10-evaluation","title":"Evaluating LLM systems: frameworks, metrics and doing it in practice","short":"AI evaluation","track":"ai","group":7,"mins":16,"scenarios":5},{"id":"ai-11-accuracy-tokens-latency","title":"Improving accuracy, cutting tokens and lowering latency","short":"Accuracy, tokens, latency","track":"ai","group":8,"mins":16,"scenarios":5},{"id":"ai-12-scalable-rag","title":"Scalable RAG architecture: from a demo to millions of documents","short":"Scalable RAG","track":"ai","group":8,"mins":15,"scenarios":5},{"id":"ai-13-multi-agent-architecture","title":"Multi-agent architecture: when one agent isn't enough","short":"Multi-agent architecture","track":"ai","group":9,"mins":12,"scenarios":5},{"id":"ai-14-speech-to-text","title":"Speech-to-text (STT) and voice AI systems","short":"Speech-to-text","track":"ai","group":9,"mins":12,"scenarios":4},{"id":"ai-15-ai-project-architecture","title":"AI project architecture and implementation, end to end","short":"AI project architecture","track":"ai","group":9,"mins":14,"scenarios":4},{"id":"exp-01-how-to-answer","title":"How to explain your work and concepts with confidence","short":"How to answer","track":"experience","group":1,"mins":10,"scenarios":3},{"id":"exp-02-project-deep-dives","title":"Your backend and platform projects: deep dives","short":"Backend project deep dives","track":"experience","group":2,"mins":15,"scenarios":14},{"id":"exp-03-ai-llm-questions","title":"AI and LLM questions, answered with your work","short":"AI and LLM answers","track":"experience","group":3,"mins":13,"scenarios":15},{"id":"exp-04-system-design-backend-questions","title":"System design, fault tolerance and backend questions, answered with your work","short":"Design and backend answers","track":"experience","group":3,"mins":11,"scenarios":23},{"id":"exp-05-decisions-and-behavioural","title":"\"Why did you…?\": your technical decisions and behavioural stories","short":"Decisions and behavioural","track":"experience","group":3,"mins":9,"scenarios":3}],"stats":{"tracks":6,"modules":108,"scenarios":681,"hours":27}}</script>
+<script type="application/json" id="data">{"tracks":[{"id":"backend-infra","name":"Backend and infrastructure","tab":"Backend & infra","unit":"Week","blurb":"Kafka, SQS, distributed systems, databases, Kubernetes, Karpenter, Helm, Terraform, AWS and observability.","groups":{"1":"Messaging and distributed systems","2":"Scaling and data","3":"Kubernetes and platform","4":"Infrastructure, AWS and design"}},{"id":"system-design","name":"System design","tab":"System design","unit":"Day","blurb":"Learn how systems grow one problem at a time, then apply it: building blocks explained with real stories, and full designs of WhatsApp, Instagram, Netflix, Uber, payments and more, plus deep dives on Redis, Kafka, latency metrics, data choices, auth and fault tolerance, and a reading guide to Alex Xu Vol. 1 & 2 and Arpit Bhayani.","groups":{"1":"Start here: how systems grow","2":"How the interview works","3":"The core trade-offs","4":"How services talk","5":"The edge and real-time","6":"Choosing a database","7":"Scaling and sizing data","8":"Distributed toolkit","9":"Architecture and data pipelines","10":"Patterns and technology picks","11":"Warm-up designs","12":"Messaging designs","13":"Feeds and media","14":"Location and money","15":"Bookings and files","16":"Infrastructure designs","17":"Analytics and collaboration","18":"Mock interviews","19":"Deep dives and resources"}},{"id":"java","name":"Java","tab":"Java","unit":"Day","blurb":"Modern Java, collections, the JVM and GC, concurrency, Spring Boot internals, JPA and production troubleshooting at senior depth.","groups":{"1":"Language and collections","2":"JVM and garbage collection","3":"Concurrency","4":"Spring Boot internals","5":"Data access","6":"Production services","7":"Performance and design","8":"Mock round","9":"LeetCode toolkit"}},{"id":"spring-boot","name":"Spring Boot","tab":"Spring Boot","unit":"Day","blurb":"Spring Boot end to end: auto-configuration, MVC and WebFlux, Spring Data, Security, Kafka and SQS, Spring Cloud, Actuator, testing and the Boot 3 migration.","groups":{"1":"Boot foundations","2":"Web: MVC and reactive","3":"Spring Data","4":"Spring Security","5":"Messaging, batch and scheduling","6":"Microservices with Spring Cloud","7":"Operations and testing","8":"Migration and mock round"}},{"id":"ai","name":"AI and LLMs","tab":"AI & LLMs","unit":"Day","blurb":"LLM fundamentals, RAG, agents, LLMs in production, ML systems and AI system design, then advanced depth: how LLMs work inside (with Karpathy's lectures), evaluation, accuracy, token and latency optimisation, scalable RAG, multi-agent systems, speech-to-text and end-to-end AI project architecture.","groups":{"1":"LLM foundations","2":"Retrieval and RAG","3":"Agents","4":"LLMs in production","5":"ML systems","6":"AI system design and mock","7":"Advanced: how LLMs work and how to measure them","8":"Advanced: accuracy, cost, latency and scalable RAG","9":"Advanced: agents, speech and full projects"}},{"id":"experience","name":"Your experience: interview answers","tab":"My experience","unit":"Day","blurb":"How to explain your own projects with confidence, and the common AI, system design, fault-tolerance, backend and behavioural questions answered with your real work, decisions, trade-offs and measured impact.","groups":{"1":"How to talk about your work","2":"Your projects, deep dives","3":"Questions answered with your work"}}],"modules":[{"id":"00-start","title":"Start here: how this programme works","short":"Start here","track":"backend-infra","group":1,"mins":8,"scenarios":0},{"id":"01-messaging","title":"Messaging foundations","short":"Messaging basics","track":"backend-infra","group":1,"mins":14,"scenarios":2},{"id":"02-kafka","title":"Apache Kafka","short":"Kafka","track":"backend-infra","group":1,"mins":43,"scenarios":14},{"id":"03-aws-messaging","title":"SQS, SNS, EventBridge and Kinesis","short":"AWS messaging","track":"backend-infra","group":1,"mins":27,"scenarios":8},{"id":"04-brokers-compared","title":"RabbitMQ, Redis Streams and the big comparison","short":"Brokers compared","track":"backend-infra","group":1,"mins":19,"scenarios":6},{"id":"05-distributed-fundamentals","title":"Distributed systems fundamentals","short":"Distributed fundamentals","track":"backend-infra","group":1,"mins":20,"scenarios":7},{"id":"06-distributed-patterns","title":"Distributed patterns","short":"Distributed patterns","track":"backend-infra","group":1,"mins":21,"scenarios":5},{"id":"07-scaling","title":"Scaling and load balancing","short":"Scaling","track":"backend-infra","group":2,"mins":17,"scenarios":4},{"id":"08-caching-redis","title":"Caching and Redis","short":"Caching and Redis","track":"backend-infra","group":2,"mins":17,"scenarios":5},{"id":"09-rate-limiting","title":"Rate limiting, throttling and back-pressure","short":"Rate limiting","track":"backend-infra","group":2,"mins":14,"scenarios":4},{"id":"10-databases","title":"Databases: models, indexing and transactions","short":"Databases","track":"backend-infra","group":2,"mins":22,"scenarios":5},{"id":"11-database-scaling","title":"Database scaling: replication, partitioning, sharding and pooling","short":"Database scaling","track":"backend-infra","group":2,"mins":16,"scenarios":6},{"id":"12-reliability","title":"Reliability: high availability, fault tolerance and disaster recovery","short":"Reliability","track":"backend-infra","group":2,"mins":14,"scenarios":5},{"id":"13-k8s-architecture","title":"Containers and Kubernetes architecture","short":"K8s architecture","track":"backend-infra","group":3,"mins":18,"scenarios":3},{"id":"14-k8s-workloads","title":"Kubernetes workloads, configuration, networking and storage","short":"K8s workloads","track":"backend-infra","group":3,"mins":16,"scenarios":5},{"id":"15-k8s-operations","title":"Kubernetes operations: resources, probes, scheduling, autoscaling, deployments and debugging","short":"K8s operations","track":"backend-infra","group":3,"mins":22,"scenarios":7},{"id":"16-k8s-ecosystem","title":"The Kubernetes ecosystem: CNI, CSI, CoreDNS, operators, service mesh and GitOps","short":"K8s ecosystem","track":"backend-infra","group":3,"mins":14,"scenarios":2},{"id":"17-karpenter","title":"Karpenter","short":"Karpenter","track":"backend-infra","group":3,"mins":15,"scenarios":6},{"id":"18-helm-kustomize","title":"Helm and Kustomize","short":"Helm and Kustomize","track":"backend-infra","group":3,"mins":12,"scenarios":3},{"id":"19-terraform","title":"Terraform and infrastructure as code","short":"Terraform","track":"backend-infra","group":4,"mins":17,"scenarios":6},{"id":"20-cicd","title":"CI/CD and deployment strategies","short":"CI/CD","track":"backend-infra","group":4,"mins":14,"scenarios":5},{"id":"21-aws","title":"AWS core services for backend engineers","short":"AWS core","track":"backend-infra","group":4,"mins":18,"scenarios":5},{"id":"22-observability","title":"Observability: metrics, logs, traces and alerting","short":"Observability","track":"backend-infra","group":4,"mins":15,"scenarios":4},{"id":"23-backend","title":"Backend engineering: APIs, auth, concurrency and architecture style","short":"Backend","track":"backend-infra","group":4,"mins":29,"scenarios":7},{"id":"24-system-design","title":"System design playbook","short":"System design","track":"backend-infra","group":4,"mins":23,"scenarios":5},{"id":"25-senior-questions","title":"The senior questions, answered","short":"Senior questions","track":"backend-infra","group":4,"mins":25,"scenarios":14},{"id":"26-question-bank","title":"Question bank, comparison cheat sheet and mock interviews","short":"Question bank","track":"backend-infra","group":4,"mins":28,"scenarios":53},{"id":"sd-00-zero-to-millions","title":"From one server to millions of users","short":"One server to millions","track":"system-design","group":1,"mins":21,"scenarios":6},{"id":"sd-01-interview-framework","title":"How the system design interview works, and how to run it","short":"Interview framework","track":"system-design","group":2,"mins":19,"scenarios":6},{"id":"sd-03-core-principles","title":"Core trade-offs: scalability, availability, reliability, latency and consistency","short":"Core principles","track":"system-design","group":3,"mins":17,"scenarios":6},{"id":"sd-04-networking-apis","title":"How services talk: networking and API design","short":"Networking and APIs","track":"system-design","group":4,"mins":17,"scenarios":5},{"id":"sd-05-realtime-communication","title":"Real-time: polling, SSE, WebSockets, webhooks and WebRTC","short":"Real-time","track":"system-design","group":5,"mins":12,"scenarios":5},{"id":"sd-06-edge-traffic","title":"The edge: load balancers, gateways and CDNs","short":"Edge and traffic","track":"system-design","group":5,"mins":14,"scenarios":5},{"id":"sd-07-storage-choices","title":"Choosing a database: data models, storage engines and object storage","short":"Storage choices","track":"system-design","group":6,"mins":16,"scenarios":5},{"id":"sd-02-estimation","title":"Back-of-the-envelope estimation, without the fear","short":"Estimation","track":"system-design","group":7,"mins":15,"scenarios":5},{"id":"sd-08-scaling-data","title":"Scaling data: replication, partitioning and consistent hashing","short":"Scaling data","track":"system-design","group":7,"mins":16,"scenarios":5},{"id":"sd-09-distributed-toolkit","title":"Distributed toolkit: IDs, clocks, consensus, locks and transactions","short":"Distributed toolkit","track":"system-design","group":8,"mins":17,"scenarios":5},{"id":"sd-10-data-structures-scale","title":"Data structures for scale: geo indexes, sketches, Merkle trees and CRDTs","short":"Data structures","track":"system-design","group":8,"mins":14,"scenarios":5},{"id":"sd-11-architecture-patterns","title":"Architecture patterns: monoliths, microservices, events, serverless and multi-region","short":"Architecture patterns","track":"system-design","group":9,"mins":16,"scenarios":5},{"id":"sd-12-big-data","title":"Data pipelines: batch, streaming, CDC, lakes and warehouses","short":"Data pipelines","track":"system-design","group":9,"mins":13,"scenarios":5},{"id":"sd-13-interview-patterns","title":"Twenty recurring interview patterns","short":"Interview patterns","track":"system-design","group":10,"mins":15,"scenarios":4},{"id":"sd-14-technology-cheatsheet","title":"Technology picks: what to reach for, and how to defend it","short":"Technology picks","track":"system-design","group":10,"mins":12,"scenarios":4},{"id":"sd-15-url-shortener","title":"Design a URL shortener (and Pastebin)","short":"URL shortener","track":"system-design","group":11,"mins":13,"scenarios":5},{"id":"sd-16-distributed-cache-kv","title":"Design a distributed cache and a key-value store","short":"Cache and KV store","track":"system-design","group":11,"mins":13,"scenarios":5},{"id":"sd-17-notification-service","title":"Design a notification service","short":"Notifications","track":"system-design","group":12,"mins":12,"scenarios":5},{"id":"sd-18-whatsapp","title":"Design WhatsApp (a chat system)","short":"WhatsApp","track":"system-design","group":12,"mins":13,"scenarios":5},{"id":"sd-19-instagram-news-feed","title":"Design Instagram (and a news feed)","short":"Instagram and feeds","track":"system-design","group":13,"mins":13,"scenarios":5},{"id":"sd-20-netflix-youtube","title":"Design Netflix and YouTube (video streaming)","short":"Netflix and YouTube","track":"system-design","group":13,"mins":11,"scenarios":5},{"id":"sd-21-uber-proximity","title":"Design Uber (ride hailing) and a proximity service","short":"Uber and proximity","track":"system-design","group":14,"mins":13,"scenarios":5},{"id":"sd-22-payment-system","title":"Design a payment system (and a digital wallet)","short":"Payments","track":"system-design","group":14,"mins":14,"scenarios":5},{"id":"sd-23-ticket-booking","title":"Design a ticket booking system (Ticketmaster / BookMyShow) and a flash sale","short":"Ticket booking","track":"system-design","group":15,"mins":13,"scenarios":5},{"id":"sd-24-dropbox-drive","title":"Design Dropbox / Google Drive (file storage and sync)","short":"Dropbox / Drive","track":"system-design","group":15,"mins":13,"scenarios":5},{"id":"sd-25-message-queue-scheduler","title":"Design a distributed message queue (Kafka) and a distributed job scheduler","short":"Queue and scheduler","track":"system-design","group":16,"mins":13,"scenarios":5},{"id":"sd-26-autocomplete-crawler","title":"Design search autocomplete (typeahead) and a web crawler","short":"Autocomplete and crawler","track":"system-design","group":16,"mins":11,"scenarios":5},{"id":"sd-27-leaderboard-metrics-adclick","title":"Design a leaderboard / top-K, a metrics monitoring system, and an ad-click aggregator","short":"Leaderboard, metrics, ads","track":"system-design","group":17,"mins":13,"scenarios":5},{"id":"sd-28-google-docs","title":"Design Google Docs (real-time collaborative editing)","short":"Google Docs","track":"system-design","group":17,"mins":12,"scenarios":5},{"id":"sd-29-mock-interviews","title":"Mock interviews, question bank and final cheat sheet","short":"Mocks and cheat sheet","track":"system-design","group":18,"mins":12,"scenarios":5},{"id":"sd-30-redis-internals","title":"Redis internals: why one thread is so fast, and how it stays up","short":"Redis internals","track":"system-design","group":19,"mins":17,"scenarios":6},{"id":"sd-31-kafka-internals","title":"Kafka and queues: the internals interviewers ask about","short":"Kafka internals","track":"system-design","group":19,"mins":13,"scenarios":5},{"id":"sd-32-latency-performance","title":"API latency and performance metrics: measuring speed honestly","short":"Latency and metrics","track":"system-design","group":19,"mins":11,"scenarios":5},{"id":"sd-33-data-decisions","title":"SQL vs NoSQL, sharding vs partitioning, and Bloom filters","short":"Data decisions","track":"system-design","group":19,"mins":16,"scenarios":6},{"id":"sd-34-auth-fault-tolerance","title":"Authentication, authorisation, fault tolerance and scalability","short":"Auth and fault tolerance","track":"system-design","group":19,"mins":14,"scenarios":5},{"id":"sd-35-books-and-resources","title":"Reading guide: Alex Xu Vol. 1 and 2, Arpit Bhayani, and what to study next","short":"Books and resources","track":"system-design","group":19,"mins":11,"scenarios":4},{"id":"java-01-language-modern","title":"Core Java for senior interviews: the language, generics and modern Java","short":"Language and modern Java","track":"java","group":1,"mins":11,"scenarios":4},{"id":"java-02-collections","title":"Java collections: internals, complexity and choosing the right one","short":"Collections","track":"java","group":1,"mins":9,"scenarios":4},{"id":"java-03-jvm-memory-gc","title":"The JVM: memory, class loading, JIT and garbage collection","short":"JVM and GC","track":"java","group":2,"mins":10,"scenarios":4},{"id":"java-04-concurrency-foundations","title":"Java concurrency foundations: threads, the memory model, locks and atomics","short":"Concurrency foundations","track":"java","group":3,"mins":11,"scenarios":4},{"id":"java-05-concurrency-practice","title":"Concurrency in practice: executors, CompletableFuture, back-pressure and virtual threads","short":"Concurrency in practice","track":"java","group":3,"mins":11,"scenarios":4},{"id":"java-06-spring-core","title":"Spring and Spring Boot internals: DI, proxies, transactions, events and lifecycle","short":"Spring internals","track":"java","group":4,"mins":11,"scenarios":4},{"id":"java-07-data-access","title":"Data access in Java: JPA/Hibernate internals, N+1, batching, pools and transactions","short":"Data access","track":"java","group":5,"mins":13,"scenarios":4},{"id":"java-08-production-services","title":"Production Spring services: APIs, security, caching, resilience, observability and testing","short":"Production services","track":"java","group":6,"mins":12,"scenarios":4},{"id":"java-09-performance-troubleshooting","title":"Performance and troubleshooting Java services in production","short":"Performance and troubleshooting","track":"java","group":7,"mins":10,"scenarios":3},{"id":"java-10-design-lld","title":"Object-oriented design and low-level design (LLD) rounds in Java","short":"OO design and LLD","track":"java","group":7,"mins":10,"scenarios":3},{"id":"java-11-question-bank","title":"Java mock round: rapid-fire questions, deep-dive prompts and a coding drill","short":"Java mock round","track":"java","group":8,"mins":12,"scenarios":30},{"id":"java-12-leetcode-data-structures","title":"LeetCode in Java: data structures and their methods","short":"LeetCode data structures","track":"java","group":9,"mins":35,"scenarios":6},{"id":"java-13-leetcode-algorithms","title":"LeetCode in Java: algorithm patterns with code","short":"LeetCode algorithms","track":"java","group":9,"mins":23,"scenarios":7},{"id":"java-14-leetcode-cheat-sheet","title":"LeetCode tips and tricks: the cheat sheet","short":"LeetCode cheat sheet","track":"java","group":9,"mins":18,"scenarios":6},{"id":"sb-01-boot-fundamentals","title":"Spring Boot fundamentals: what Boot adds, startup, auto-configuration and configuration","short":"Boot fundamentals","track":"spring-boot","group":1,"mins":10,"scenarios":4},{"id":"sb-02-configuration-aop","title":"Configuration classes, conditional beans and AOP in Spring Boot","short":"Configuration and AOP","track":"spring-boot","group":1,"mins":7,"scenarios":3},{"id":"sb-03-web-mvc","title":"Spring MVC in depth: request lifecycle, controllers, JSON, errors and HTTP clients","short":"Spring MVC","track":"spring-boot","group":2,"mins":9,"scenarios":3},{"id":"sb-04-webflux-reactive","title":"Reactive Spring: WebFlux, Reactor and when (not) to use it","short":"WebFlux and reactive","track":"spring-boot","group":2,"mins":7,"scenarios":3},{"id":"sb-05-spring-data","title":"Spring Data in practice: repositories, queries, projections, multiple data sources and Redis","short":"Spring Data","track":"spring-boot","group":3,"mins":10,"scenarios":3},{"id":"sb-06-security","title":"Spring Security in depth: the filter chain, authentication, authorisation and tenant isolation","short":"Spring Security","track":"spring-boot","group":4,"mins":11,"scenarios":4},{"id":"sb-07-messaging-batch-scheduling","title":"Messaging, batch and scheduling in Spring Boot: Spring Kafka, SQS, @Scheduled and Spring Batch","short":"Messaging, batch, scheduling","track":"spring-boot","group":5,"mins":12,"scenarios":4},{"id":"sb-08-spring-cloud-microservices","title":"Microservices with Spring Boot and Spring Cloud","short":"Spring Cloud microservices","track":"spring-boot","group":6,"mins":9,"scenarios":3},{"id":"sb-09-production-ops","title":"Running Spring Boot in production: Actuator, metrics, logging, shutdown, containers and startup","short":"Production operations","track":"spring-boot","group":7,"mins":10,"scenarios":4},{"id":"sb-10-testing","title":"Testing Spring Boot applications properly","short":"Testing","track":"spring-boot","group":7,"mins":9,"scenarios":4},{"id":"sb-11-migration-question-bank","title":"Boot 3 migration playbook and Spring Boot question bank","short":"Migration and question bank","track":"spring-boot","group":8,"mins":13,"scenarios":32},{"id":"ai-01-llm-fundamentals","title":"LLM fundamentals for backend engineers: tokens, transformers, inference and model choice","short":"LLM fundamentals","track":"ai","group":1,"mins":12,"scenarios":4},{"id":"ai-02-prompting-tools","title":"Prompting for production: structure, structured output, tool calling and long documents","short":"Prompting and tools","track":"ai","group":1,"mins":11,"scenarios":4},{"id":"ai-03-embeddings-rag","title":"Embeddings, vector search and RAG: retrieval that actually finds the right thing","short":"Embeddings and RAG","track":"ai","group":2,"mins":11,"scenarios":4},{"id":"ai-04-agents","title":"AI agents: the loop, tools, multi-agent design, guardrails and when not to use them","short":"Agents","track":"ai","group":3,"mins":11,"scenarios":4},{"id":"ai-05-llm-production","title":"LLMs in production: reliability, latency, cost, security and evaluation","short":"LLMs in production","track":"ai","group":4,"mins":11,"scenarios":4},{"id":"ai-06-ml-systems","title":"ML systems for backend engineers: training, serving, thresholds, forecasting and drift","short":"ML systems","track":"ai","group":5,"mins":12,"scenarios":4},{"id":"ai-07-ai-system-design","title":"AI system design: a framework and three worked designs","short":"AI system design","track":"ai","group":6,"mins":13,"scenarios":3},{"id":"ai-08-question-bank","title":"AI and LLM question bank, story map and mock round","short":"Question bank and mock","track":"ai","group":6,"mins":11,"scenarios":30},{"id":"ai-09-llm-internals","title":"How LLMs work inside: tokens, attention, training and inference","short":"LLM internals","track":"ai","group":7,"mins":18,"scenarios":6},{"id":"ai-10-evaluation","title":"Evaluating LLM systems: frameworks, metrics and doing it in practice","short":"AI evaluation","track":"ai","group":7,"mins":16,"scenarios":5},{"id":"ai-11-accuracy-tokens-latency","title":"Improving accuracy, cutting tokens and lowering latency","short":"Accuracy, tokens, latency","track":"ai","group":8,"mins":16,"scenarios":5},{"id":"ai-12-scalable-rag","title":"Scalable RAG architecture: from a demo to millions of documents","short":"Scalable RAG","track":"ai","group":8,"mins":15,"scenarios":5},{"id":"ai-13-multi-agent-architecture","title":"Multi-agent architecture: when one agent isn't enough","short":"Multi-agent architecture","track":"ai","group":9,"mins":12,"scenarios":5},{"id":"ai-14-speech-to-text","title":"Speech-to-text (STT) and voice AI systems","short":"Speech-to-text","track":"ai","group":9,"mins":12,"scenarios":4},{"id":"ai-15-ai-project-architecture","title":"AI project architecture and implementation, end to end","short":"AI project architecture","track":"ai","group":9,"mins":14,"scenarios":4},{"id":"exp-01-how-to-answer","title":"How to explain your work and concepts with confidence","short":"How to answer","track":"experience","group":1,"mins":10,"scenarios":3},{"id":"exp-02-project-deep-dives","title":"Your backend and platform projects: deep dives","short":"Backend project deep dives","track":"experience","group":2,"mins":15,"scenarios":14},{"id":"exp-03-ai-llm-questions","title":"AI and LLM questions, answered with your work","short":"AI and LLM answers","track":"experience","group":3,"mins":13,"scenarios":15},{"id":"exp-04-system-design-backend-questions","title":"System design, fault tolerance and backend questions, answered with your work","short":"Design and backend answers","track":"experience","group":3,"mins":11,"scenarios":23},{"id":"exp-05-decisions-and-behavioural","title":"\"Why did you…?\": your technical decisions and behavioural stories","short":"Decisions and behavioural","track":"experience","group":3,"mins":9,"scenarios":3}],"stats":{"tracks":6,"modules":108,"scenarios":681,"hours":27}}</script>
 <template id="md-00-start">
 <p>This programme turns what you already know into answers you can say out loud. Every module follows the same eight steps, so you always know where you are:</p>
 <div class="table-wrap"><table>
@@ -20892,6 +20892,47 @@ List&lt;Result&gt; results = futures.stream().map(CompletableFuture::join).toLis
 </tbody></table></div>
 <h2 id="java-12-leetcode-data-structures--arrays-int-and-the-arrays-helper">Arrays (<code>int[]</code>) and the <code>Arrays</code> helper</h2>
 <p>Use when the size is known up front. Fastest structure in Java: no boxing, no resizing.</p>
+<p><strong>When to use it on LeetCode</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>How it helps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Two Sum II, 3Sum, Container With Most Water</td>
+<td>Sort, then two pointers from both ends</td>
+</tr>
+<tr>
+<td>Product of Array Except Self</td>
+<td>Prefix and suffix product arrays</td>
+</tr>
+<tr>
+<td>Range Sum Query, Subarray Sum Equals K</td>
+<td>Prefix sum array</td>
+</tr>
+<tr>
+<td>Merge Intervals, Meeting Rooms</td>
+<td><code>Arrays.sort</code> by start with a comparator</td>
+</tr>
+<tr>
+<td>Find All Numbers Disappeared, First Missing Positive</td>
+<td>Use the array itself as a hash (mark indices)</td>
+</tr>
+<tr>
+<td>Rotate Array, Next Permutation</td>
+<td>In-place swaps and reversals</td>
+</tr>
+<tr>
+<td>Climbing Stairs, House Robber, Coin Change</td>
+<td><code>int[]</code> as the DP table</td>
+</tr>
+<tr>
+<td>Number of Islands, Rotting Oranges</td>
+<td><code>int[][]</code> / <code>char[][]</code> grid + <code>dirs</code> array</td>
+</tr>
+</tbody></table></div>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -20989,6 +21030,47 @@ Arrays.fill(memo, -<span class="hljs-number">1</span>);                         
 </blockquote>
 <h2 id="java-12-leetcode-data-structures--strings-char-and-stringbuilder">Strings, <code>char</code> and <code>StringBuilder</code></h2>
 <p><code>String</code> is <strong>immutable</strong>: every <code>+</code> makes a new string. Build in a loop with <code>StringBuilder</code>.</p>
+<p><strong>When to use it on LeetCode</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>How it helps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Valid Anagram, Ransom Note</td>
+<td><code>int[26]</code> letter counts</td>
+</tr>
+<tr>
+<td>Group Anagrams</td>
+<td>Sorted <code>char[]</code> as a map key</td>
+</tr>
+<tr>
+<td>Valid Palindrome</td>
+<td>Two pointers + <code>Character.isLetterOrDigit</code></td>
+</tr>
+<tr>
+<td>Longest Palindromic Substring</td>
+<td>Expand around each centre with <code>charAt</code></td>
+</tr>
+<tr>
+<td>Reverse Words in a String</td>
+<td><code>trim().split(&quot;\\s+&quot;)</code>, then join in reverse</td>
+</tr>
+<tr>
+<td>Generate Parentheses, Letter Combinations</td>
+<td><code>StringBuilder</code> + <code>deleteCharAt</code> in backtracking</td>
+</tr>
+<tr>
+<td>Encode and Decode Strings</td>
+<td>Length prefix: <code>len + &quot;#&quot; + str</code></td>
+</tr>
+<tr>
+<td>Longest Common Prefix</td>
+<td>Compare <code>charAt(i)</code> across words</td>
+</tr>
+</tbody></table></div>
 <h3 id="java-12-leetcode-data-structures--string">String</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -21204,6 +21286,35 @@ Arrays.sort(chars);
 </blockquote>
 <h2 id="java-12-leetcode-data-structures--arraylist-list-integer">ArrayList (<code>List&lt;Integer&gt;</code>)</h2>
 <p>A resizable array. Use when you don&#39;t know the size, or when LeetCode wants you to return a <code>List</code>.</p>
+<p><strong>When to use it on LeetCode</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>How it helps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Subsets, Permutations, Combination Sum</td>
+<td><code>path</code> list + <code>new ArrayList&lt;&gt;(path)</code> when saving</td>
+</tr>
+<tr>
+<td>Pascal&#39;s Triangle</td>
+<td><code>List&lt;List&lt;Integer&gt;&gt;</code> built row by row</td>
+</tr>
+<tr>
+<td>Binary Tree Level Order</td>
+<td>One <code>List</code> per level</td>
+</tr>
+<tr>
+<td>Any problem that returns <code>List&lt;…&gt;</code></td>
+<td>Build with <code>add</code>, convert at the end if needed</td>
+</tr>
+<tr>
+<td>Graph problems</td>
+<td><code>List&lt;List&lt;Integer&gt;&gt;</code> adjacency list</td>
+</tr>
+</tbody></table></div>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -21316,6 +21427,51 @@ result.add(<span class="hljs-keyword">new</span> <span class="hljs-title class_"
 </blockquote>
 <h2 id="java-12-leetcode-data-structures--hashmap-and-hashset">HashMap and HashSet</h2>
 <p>The most used structure on LeetCode. Turns &quot;search the whole array again&quot; (O(n²)) into &quot;look it up&quot; (O(n)).</p>
+<p><strong>When to use it on LeetCode</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>How it helps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Two Sum</td>
+<td>Map value → index; look up <code>target - x</code></td>
+</tr>
+<tr>
+<td>Contains Duplicate</td>
+<td><code>set.add(x)</code> returns <code>false</code> on a repeat</td>
+</tr>
+<tr>
+<td>Longest Consecutive Sequence</td>
+<td>Set of all numbers; start counting only where <code>x - 1</code> is missing</td>
+</tr>
+<tr>
+<td>Group Anagrams</td>
+<td>Map sorted key → list of words</td>
+</tr>
+<tr>
+<td>Subarray Sum Equals K</td>
+<td>Map prefix sum → count</td>
+</tr>
+<tr>
+<td>Longest Substring Without Repeating Characters</td>
+<td>Map char → count (or last index) for the window</td>
+</tr>
+<tr>
+<td>Top K Frequent Elements</td>
+<td>Map value → frequency, then a heap or buckets</td>
+</tr>
+<tr>
+<td>Clone Graph, Copy List with Random Pointer</td>
+<td>Map old node → new node</td>
+</tr>
+<tr>
+<td>LRU Cache</td>
+<td>Map key → node + doubly linked list (or <code>LinkedHashMap</code>)</td>
+</tr>
+</tbody></table></div>
 <h3 id="java-12-leetcode-data-structures--hashmap">HashMap</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -21472,6 +21628,47 @@ Set&lt;Integer&gt; seen = <span class="hljs-keyword">new</span> <span class="hlj
 <span class="hljs-comment">// Time O(n), space O(n). Brute force would be O(n²).</span></code></pre>
 <h2 id="java-12-leetcode-data-structures--stack-use-arraydeque">Stack (use <code>ArrayDeque</code>)</h2>
 <p>Last in, first out, like a pile of plates. Use for matching brackets, &quot;next greater element&quot;, undo, and turning recursion into a loop.</p>
+<p><strong>When to use it on LeetCode</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>How it helps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Valid Parentheses</td>
+<td>Push the expected closer; pop and compare</td>
+</tr>
+<tr>
+<td>Min Stack</td>
+<td>A second stack holding the minimum so far</td>
+</tr>
+<tr>
+<td>Evaluate Reverse Polish Notation</td>
+<td>Push numbers; pop two on an operator</td>
+</tr>
+<tr>
+<td>Daily Temperatures, Next Greater Element</td>
+<td>Monotonic stack of indices</td>
+</tr>
+<tr>
+<td>Largest Rectangle in Histogram</td>
+<td>Monotonic increasing stack; pop to compute areas</td>
+</tr>
+<tr>
+<td>Decode String (<code>3[a2[c]]</code>)</td>
+<td>Stacks for counts and partial strings</td>
+</tr>
+<tr>
+<td>Simplify Path</td>
+<td>Push folder names; pop on <code>..</code></td>
+</tr>
+<tr>
+<td>Iterative tree traversal / DFS</td>
+<td>Replace recursion with an explicit stack</td>
+</tr>
+</tbody></table></div>
 <pre data-lang="java"><code class="hljs">Deque&lt;Integer&gt; stack = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayDeque</span>&lt;&gt;();</code></pre>
 <div class="table-wrap"><table>
 <thead>
@@ -21531,6 +21728,39 @@ Set&lt;Integer&gt; seen = <span class="hljs-keyword">new</span> <span class="hlj
 <span class="hljs-comment">// Time O(n), space O(n).</span></code></pre>
 <h2 id="java-12-leetcode-data-structures--queue-use-arraydeque">Queue (use <code>ArrayDeque</code>)</h2>
 <p>First in, first out, like a ticket line. Use for BFS: level-order traversal and shortest path in an unweighted grid or graph.</p>
+<p><strong>When to use it on LeetCode</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>How it helps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Binary Tree Level Order Traversal, Right Side View</td>
+<td>BFS, one level per <code>size</code> loop</td>
+</tr>
+<tr>
+<td>Rotting Oranges, Walls and Gates</td>
+<td>Multi-source BFS: start with every source in the queue</td>
+</tr>
+<tr>
+<td>Shortest Path in Binary Matrix</td>
+<td>BFS; the first arrival is the shortest</td>
+</tr>
+<tr>
+<td>Word Ladder</td>
+<td>BFS where each word is a node</td>
+</tr>
+<tr>
+<td>Course Schedule (Kahn&#39;s)</td>
+<td>Queue of courses with no remaining prerequisites</td>
+</tr>
+<tr>
+<td>Number of Recent Calls</td>
+<td>Queue of timestamps; drop old ones from the front</td>
+</tr>
+</tbody></table></div>
 <pre data-lang="java"><code class="hljs">Queue&lt;<span class="hljs-type">int</span>[]&gt; queue = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayDeque</span>&lt;&gt;();      <span class="hljs-comment">// int[] holds {row, col} or {node, distance}</span></code></pre>
 <div class="table-wrap"><table>
 <thead>
@@ -21587,6 +21817,35 @@ Queue&lt;TreeNode&gt; q = <span class="hljs-keyword">new</span> <span class="hlj
 </blockquote>
 <h2 id="java-12-leetcode-data-structures--deque-double-ended-queue">Deque (double-ended queue)</h2>
 <p>Add and remove at <strong>both</strong> ends in O(1). One object covers stack, queue and the monotonic deque used in sliding window problems.</p>
+<p><strong>When to use it on LeetCode</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>How it helps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sliding Window Maximum / Minimum</td>
+<td>Monotonic deque of indices</td>
+</tr>
+<tr>
+<td>Shortest Subarray with Sum at Least K</td>
+<td>Monotonic deque over prefix sums (handles negatives)</td>
+</tr>
+<tr>
+<td>0-1 BFS (edges of weight 0 or 1)</td>
+<td>Weight-0 neighbours to the front, weight-1 to the back</td>
+</tr>
+<tr>
+<td>Design Circular Deque, palindrome checks</td>
+<td>Add and remove at both ends</td>
+</tr>
+<tr>
+<td>Any stack or queue problem</td>
+<td><code>ArrayDeque</code> does both</td>
+</tr>
+</tbody></table></div>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -21637,6 +21896,55 @@ Queue&lt;TreeNode&gt; q = <span class="hljs-keyword">new</span> <span class="hlj
 <span class="hljs-comment">// Time O(n): each index enters and leaves once. A heap would be O(n log k).</span></code></pre>
 <h2 id="java-12-leetcode-data-structures--priorityqueue-heap">PriorityQueue (heap)</h2>
 <p>Always gives you the <strong>smallest</strong> element first (a min-heap) in O(log n). Use for &quot;top k&quot;, &quot;k-th largest&quot;, merging sorted lists, and Dijkstra.</p>
+<p><strong>When to use it on LeetCode</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>How it helps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Kth Largest Element</td>
+<td>Min-heap of size k; the top is the answer</td>
+</tr>
+<tr>
+<td>Kth Smallest Element / K Closest Points</td>
+<td>Max-heap of size k; evict the largest</td>
+</tr>
+<tr>
+<td>Top K Frequent Elements / Words</td>
+<td>Heap ordered by frequency, size k</td>
+</tr>
+<tr>
+<td>Merge K Sorted Lists</td>
+<td>Min-heap of list heads; always take the smallest</td>
+</tr>
+<tr>
+<td>Find Median from Data Stream</td>
+<td>Two heaps: max-heap for the lower half, min-heap for the upper half</td>
+</tr>
+<tr>
+<td>Dijkstra (Network Delay, Path With Minimum Effort)</td>
+<td>Min-heap by distance; process the closest node next</td>
+</tr>
+<tr>
+<td>Task Scheduler, Reorganize String</td>
+<td>Max-heap by remaining count; always pick the most frequent</td>
+</tr>
+<tr>
+<td>Meeting Rooms II</td>
+<td>Min-heap of end times; the top is the room that frees up first</td>
+</tr>
+<tr>
+<td>Last Stone Weight</td>
+<td>Max-heap; smash the two largest</td>
+</tr>
+<tr>
+<td>IPO, Maximum Performance of a Team</td>
+<td>Sort by one key, heap on the other (greedy)</td>
+</tr>
+</tbody></table></div>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -21717,12 +22025,110 @@ PriorityQueue&lt;Map.Entry&lt;Integer, Integer&gt;&gt; byFreq =
     <span class="hljs-keyword">return</span> heap.peek();
 }
 <span class="hljs-comment">// Time O(n log k), space O(k). Sorting would be O(n log n).</span></code></pre>
+<h3 id="java-12-leetcode-data-structures--example-merge-k-sorted-lists">Example: Merge K Sorted Lists</h3>
+<p>Put the head of every list in a min-heap. Repeatedly take the smallest node, attach it, and push its <code>next</code>.</p>
+<pre data-lang="java"><code class="hljs"><span class="hljs-keyword">public</span> ListNode <span class="hljs-title function_">mergeKLists</span><span class="hljs-params">(ListNode[] lists)</span> {
+    PriorityQueue&lt;ListNode&gt; heap = <span class="hljs-keyword">new</span> <span class="hljs-title class_">PriorityQueue</span>&lt;&gt;((a, b) -&gt; Integer.compare(a.val, b.val));
+    <span class="hljs-keyword">for</span> (ListNode head : lists) <span class="hljs-keyword">if</span> (head != <span class="hljs-literal">null</span>) heap.offer(head);
+    <span class="hljs-type">ListNode</span> <span class="hljs-variable">dummy</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ListNode</span>(<span class="hljs-number">0</span>), tail = dummy;
+    <span class="hljs-keyword">while</span> (!heap.isEmpty()) {
+        <span class="hljs-type">ListNode</span> <span class="hljs-variable">smallest</span> <span class="hljs-operator">=</span> heap.poll();      <span class="hljs-comment">// the smallest of all current heads</span>
+        tail.next = smallest;
+        tail = smallest;
+        <span class="hljs-keyword">if</span> (smallest.next != <span class="hljs-literal">null</span>) heap.offer(smallest.next);   <span class="hljs-comment">// its list&#x27;s next candidate</span>
+    }
+    <span class="hljs-keyword">return</span> dummy.next;
+}
+<span class="hljs-comment">// Time O(N log k) for N nodes across k lists; the heap never holds more than k nodes.</span></code></pre>
+<blockquote class="callout callout-say"><p><strong class="callout-label">Say it</strong> &quot;The heap holds one candidate per list, so each pick is O(log k) instead of scanning all k heads.&quot;</p>
+</blockquote>
+<h3 id="java-12-leetcode-data-structures--example-find-median-from-data-stream-two-heaps">Example: Find Median from Data Stream (two heaps)</h3>
+<p>Keep the smaller half in a <strong>max-heap</strong> and the larger half in a <strong>min-heap</strong>, with sizes equal or the lower half one bigger. The median is at the tops.</p>
+<pre data-lang="java"><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">MedianFinder</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> PriorityQueue&lt;Integer&gt; low = <span class="hljs-keyword">new</span> <span class="hljs-title class_">PriorityQueue</span>&lt;&gt;(Collections.reverseOrder()); <span class="hljs-comment">// max-heap: smaller half</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> PriorityQueue&lt;Integer&gt; high = <span class="hljs-keyword">new</span> <span class="hljs-title class_">PriorityQueue</span>&lt;&gt;();                          <span class="hljs-comment">// min-heap: larger half</span>
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">addNum</span><span class="hljs-params">(<span class="hljs-type">int</span> num)</span> {
+        low.offer(num);
+        high.offer(low.poll());                     <span class="hljs-comment">// move the largest of the low half up</span>
+        <span class="hljs-keyword">if</span> (high.size() &gt; low.size()) low.offer(high.poll());   <span class="hljs-comment">// rebalance: low may be bigger by one</span>
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-type">double</span> <span class="hljs-title function_">findMedian</span><span class="hljs-params">()</span> {
+        <span class="hljs-keyword">return</span> low.size() &gt; high.size() ? low.peek() : (low.peek() + (<span class="hljs-type">long</span>) high.peek()) / <span class="hljs-number">2.0</span>;
+    }
+}
+<span class="hljs-comment">// addNum O(log n), findMedian O(1).</span></code></pre>
+<blockquote class="callout callout-trap"><p><strong class="callout-label">Trap</strong> Pushing straight into one heap without passing through the other can leave a big number in the low half. The &quot;push to low, move low&#39;s top to high, rebalance&quot; dance keeps every low value ≤ every high value.</p>
+</blockquote>
+<h3 id="java-12-leetcode-data-structures--example-task-scheduler">Example: Task Scheduler</h3>
+<p>Tasks <code>A A A B B B</code>, cooldown <code>n = 2</code>: the same task needs 2 slots between runs. Greedy: in each round of <code>n + 1</code> slots, run the most frequent remaining tasks first.</p>
+<pre data-lang="java"><code class="hljs"><span class="hljs-keyword">public</span> <span class="hljs-type">int</span> <span class="hljs-title function_">leastInterval</span><span class="hljs-params">(<span class="hljs-type">char</span>[] tasks, <span class="hljs-type">int</span> n)</span> {
+    <span class="hljs-type">int</span>[] count = <span class="hljs-keyword">new</span> <span class="hljs-title class_">int</span>[<span class="hljs-number">26</span>];
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">char</span> t : tasks) count[t - <span class="hljs-string">&#x27;A&#x27;</span>]++;
+    PriorityQueue&lt;Integer&gt; heap = <span class="hljs-keyword">new</span> <span class="hljs-title class_">PriorityQueue</span>&lt;&gt;(Collections.reverseOrder());   <span class="hljs-comment">// max-heap of remaining counts</span>
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> c : count) <span class="hljs-keyword">if</span> (c &gt; <span class="hljs-number">0</span>) heap.offer(c);
+
+    <span class="hljs-type">int</span> <span class="hljs-variable">time</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">while</span> (!heap.isEmpty()) {
+        List&lt;Integer&gt; stillLeft = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();
+        <span class="hljs-type">int</span> <span class="hljs-variable">slots</span> <span class="hljs-operator">=</span> n + <span class="hljs-number">1</span>, used = <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">while</span> (used &lt; slots &amp;&amp; !heap.isEmpty()) {       <span class="hljs-comment">// fill one cooldown round</span>
+            <span class="hljs-type">int</span> <span class="hljs-variable">c</span> <span class="hljs-operator">=</span> heap.poll() - <span class="hljs-number">1</span>;
+            <span class="hljs-keyword">if</span> (c &gt; <span class="hljs-number">0</span>) stillLeft.add(c);
+            used++;
+        }
+        heap.addAll(stillLeft);
+        time += heap.isEmpty() ? used : slots;          <span class="hljs-comment">// last round needs no idle padding</span>
+    }
+    <span class="hljs-keyword">return</span> time;
+}
+<span class="hljs-comment">// &quot;AAABBB&quot;, n = 2 → A B idle A B idle A B = 8.  Time O(T log 26) ≈ O(T).</span></code></pre>
+<blockquote class="callout callout-say"><p><strong class="callout-label">Say it</strong> &quot;The most frequent task is the bottleneck, so each round I schedule the tasks with the most remaining first; a max-heap gives me that in O(log 26). There&#39;s also an O(1)-space formula: <code>max(tasks.length, (maxCount − 1) × (n + 1) + numberOfTasksWithMaxCount)</code>.&quot;</p>
+</blockquote>
 <blockquote class="callout callout-trap"><p><strong class="callout-label">Trap</strong> Printing or looping over a <code>PriorityQueue</code> does <strong>not</strong> give sorted order. Only <code>poll()</code> gives elements in order. The internal array is just &quot;heap-ordered&quot;.</p>
 </blockquote>
 <blockquote class="callout callout-rule"><p><strong class="callout-label">Rule of thumb</strong> &quot;k largest&quot; → <strong>min</strong>-heap of size k. &quot;k smallest&quot; → <strong>max</strong>-heap of size k. It feels backwards, so say the reason: &quot;the heap&#39;s top is the one I&#39;d throw away next.&quot;</p>
 </blockquote>
 <h2 id="java-12-leetcode-data-structures--treemap-and-treeset-sorted">TreeMap and TreeSet (sorted)</h2>
 <p>Like <code>HashMap</code>/<code>HashSet</code> but kept <strong>sorted</strong> (a red-black tree). Every operation is O(log n). The superpower is &quot;nearest key&quot;: floor, ceiling, lower, higher.</p>
+<p><strong>When to use it on LeetCode</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>How it helps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>My Calendar I / II</td>
+<td><code>floorKey</code>/<code>ceilingKey</code> to check neighbouring bookings</td>
+</tr>
+<tr>
+<td>Time Based Key-Value Store</td>
+<td><code>floorEntry(t)</code>: latest value at or before t</td>
+</tr>
+<tr>
+<td>Contains Duplicate III</td>
+<td>TreeSet of the window; <code>ceiling(x - t)</code></td>
+</tr>
+<tr>
+<td>Stock Price Fluctuation</td>
+<td>TreeMap price → count for max and min</td>
+</tr>
+<tr>
+<td>Hand of Straights</td>
+<td>TreeMap counts; always start from <code>firstKey()</code></td>
+</tr>
+<tr>
+<td>Sliding Window Median</td>
+<td>Two TreeSets / multisets, or two heaps with lazy deletion</td>
+</tr>
+<tr>
+<td>Count of Range Sum, Falling Squares</td>
+<td>Ordered keys with range views (<code>subMap</code>)</td>
+</tr>
+</tbody></table></div>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -21786,6 +22192,47 @@ Map.Entry&lt;Integer, String&gt; e = history.floorEntry(<span class="hljs-number
 </blockquote>
 <h2 id="java-12-leetcode-data-structures--linked-list-listnode">Linked list (<code>ListNode</code>)</h2>
 <p>LeetCode gives you its own node class. You won&#39;t use <code>java.util.LinkedList</code> for these problems.</p>
+<p><strong>When to use it on LeetCode</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>How it helps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Reverse Linked List, Reverse Nodes in k-Group</td>
+<td>Three-pointer reversal</td>
+</tr>
+<tr>
+<td>Linked List Cycle I / II</td>
+<td>Fast and slow pointers (Floyd)</td>
+</tr>
+<tr>
+<td>Middle of the Linked List</td>
+<td>Fast moves 2, slow moves 1</td>
+</tr>
+<tr>
+<td>Remove Nth Node From End</td>
+<td>Dummy head + a pointer n steps ahead</td>
+</tr>
+<tr>
+<td>Merge Two Sorted Lists</td>
+<td>Dummy head + <code>tail</code> pointer</td>
+</tr>
+<tr>
+<td>Reorder List, Palindrome Linked List</td>
+<td>Find middle, reverse second half, merge or compare</td>
+</tr>
+<tr>
+<td>Add Two Numbers</td>
+<td>Walk both lists with a carry</td>
+</tr>
+<tr>
+<td>Merge K Sorted Lists</td>
+<td>Min-heap of heads (see PriorityQueue)</td>
+</tr>
+</tbody></table></div>
 <pre data-lang="java"><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">ListNode</span> { <span class="hljs-type">int</span> val; ListNode next; ListNode(<span class="hljs-type">int</span> v) { val = v; } }</code></pre>
 <div class="table-wrap"><table>
 <thead>
@@ -21821,6 +22268,47 @@ Map.Entry&lt;Integer, String&gt; e = history.floorEntry(<span class="hljs-number
 </blockquote>
 <h2 id="java-12-leetcode-data-structures--binary-tree-treenode">Binary tree (<code>TreeNode</code>)</h2>
 <pre data-lang="java"><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">TreeNode</span> { <span class="hljs-type">int</span> val; TreeNode left, right; TreeNode(<span class="hljs-type">int</span> v) { val = v; } }</code></pre>
+<p><strong>When to use it on LeetCode</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>How it helps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Maximum Depth, Balanced Binary Tree, Diameter</td>
+<td>Post-order: combine left and right answers</td>
+</tr>
+<tr>
+<td>Same Tree, Symmetric Tree, Invert Tree</td>
+<td>Recursion on pairs of nodes</td>
+</tr>
+<tr>
+<td>Validate BST, Kth Smallest in BST</td>
+<td>In-order traversal is sorted</td>
+</tr>
+<tr>
+<td>Lowest Common Ancestor</td>
+<td>Recurse; the node where both sides return non-null</td>
+</tr>
+<tr>
+<td>Level Order, Right Side View, Zigzag</td>
+<td>BFS with a queue</td>
+</tr>
+<tr>
+<td>Path Sum, Binary Tree Maximum Path Sum</td>
+<td>DFS carrying a running value</td>
+</tr>
+<tr>
+<td>Serialize and Deserialize</td>
+<td>Pre-order with null markers</td>
+</tr>
+<tr>
+<td>Construct from Preorder and Inorder</td>
+<td>Map value → inorder index</td>
+</tr>
+</tbody></table></div>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -21858,6 +22346,47 @@ Map.Entry&lt;Integer, String&gt; e = history.floorEntry(<span class="hljs-number
 </blockquote>
 <h2 id="java-12-leetcode-data-structures--graph-adjacency-list">Graph (adjacency list)</h2>
 <p>LeetCode gives edges as <code>int[][] edges</code>. Build a list of neighbours first.</p>
+<p><strong>When to use it on LeetCode</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>How it helps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Number of Islands, Max Area of Island</td>
+<td>DFS/BFS on a grid</td>
+</tr>
+<tr>
+<td>Clone Graph</td>
+<td>DFS + map old → new</td>
+</tr>
+<tr>
+<td>Course Schedule I / II</td>
+<td>Topological sort (in-degree + queue)</td>
+</tr>
+<tr>
+<td>Network Delay Time</td>
+<td>Dijkstra with a PriorityQueue</td>
+</tr>
+<tr>
+<td>Pacific Atlantic Water Flow</td>
+<td>DFS inward from the borders</td>
+</tr>
+<tr>
+<td>Word Ladder</td>
+<td>BFS over words</td>
+</tr>
+<tr>
+<td>Cheapest Flights Within K Stops</td>
+<td>Bellman-Ford for k rounds or BFS by level</td>
+</tr>
+<tr>
+<td>Is Graph Bipartite?</td>
+<td>BFS/DFS 2-colouring</td>
+</tr>
+</tbody></table></div>
 <pre data-lang="java"><code class="hljs">List&lt;List&lt;Integer&gt;&gt; graph = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();
 <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; i &lt; n; i++) graph.add(<span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;());
 <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span>[] e : edges) {
@@ -21870,6 +22399,43 @@ Map.Entry&lt;Integer, String&gt; e = history.floorEntry(<span class="hljs-number
 </blockquote>
 <h2 id="java-12-leetcode-data-structures--union-find-disjoint-set">Union-Find (disjoint set)</h2>
 <p>Two operations: <strong>find</strong> which group a node belongs to, and <strong>union</strong> two groups. Use for &quot;number of connected components&quot;, &quot;redundant connection&quot;, &quot;accounts merge&quot;.</p>
+<p><strong>When to use it on LeetCode</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>How it helps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Number of Connected Components</td>
+<td>Union every edge; count roots</td>
+</tr>
+<tr>
+<td>Graph Valid Tree</td>
+<td>n − 1 edges and no union that returns <code>false</code></td>
+</tr>
+<tr>
+<td>Redundant Connection</td>
+<td>The first edge whose union returns <code>false</code></td>
+</tr>
+<tr>
+<td>Accounts Merge</td>
+<td>Union emails belonging to the same account</td>
+</tr>
+<tr>
+<td>Number of Provinces</td>
+<td>Union connected cities; count groups</td>
+</tr>
+<tr>
+<td>Min Cost to Connect All Points (Kruskal)</td>
+<td>Sort edges by cost; union if not yet connected</td>
+</tr>
+<tr>
+<td>Number of Islands II</td>
+<td>Union new land with land neighbours as it appears</td>
+</tr>
+</tbody></table></div>
 <pre data-lang="java"><code class="hljs"><span class="hljs-type">int</span>[] parent = <span class="hljs-keyword">new</span> <span class="hljs-title class_">int</span>[n];
 <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; i &lt; n; i++) parent[i] = i;              <span class="hljs-comment">// each node is its own group</span>
 

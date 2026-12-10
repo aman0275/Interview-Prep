@@ -34,6 +34,19 @@ In a coding round you don't have time to remember whether it's `peek()` or `top(
 
 Use when the size is known up front. Fastest structure in Java: no boxing, no resizing.
 
+**When to use it on LeetCode**
+
+| Problem | How it helps |
+|---|---|
+| Two Sum II, 3Sum, Container With Most Water | Sort, then two pointers from both ends |
+| Product of Array Except Self | Prefix and suffix product arrays |
+| Range Sum Query, Subarray Sum Equals K | Prefix sum array |
+| Merge Intervals, Meeting Rooms | `Arrays.sort` by start with a comparator |
+| Find All Numbers Disappeared, First Missing Positive | Use the array itself as a hash (mark indices) |
+| Rotate Array, Next Permutation | In-place swaps and reversals |
+| Climbing Stairs, House Robber, Coin Change | `int[]` as the DP table |
+| Number of Islands, Rotting Oranges | `int[][]` / `char[][]` grid + `dirs` array |
+
 | Method | What it does | Returns | Cost |
 |---|---|---|---|
 | `new int[n]` | Creates an array filled with `0` (`false`, `null` for other types) | the array | O(n) |
@@ -68,6 +81,19 @@ int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};    // the 4 neighbours, used 
 ## Strings, `char` and `StringBuilder`
 
 `String` is **immutable**: every `+` makes a new string. Build in a loop with `StringBuilder`.
+
+**When to use it on LeetCode**
+
+| Problem | How it helps |
+|---|---|
+| Valid Anagram, Ransom Note | `int[26]` letter counts |
+| Group Anagrams | Sorted `char[]` as a map key |
+| Valid Palindrome | Two pointers + `Character.isLetterOrDigit` |
+| Longest Palindromic Substring | Expand around each centre with `charAt` |
+| Reverse Words in a String | `trim().split("\\s+")`, then join in reverse |
+| Generate Parentheses, Letter Combinations | `StringBuilder` + `deleteCharAt` in backtracking |
+| Encode and Decode Strings | Length prefix: `len + "#" + str` |
+| Longest Common Prefix | Compare `charAt(i)` across words |
 
 ### String
 
@@ -131,6 +157,16 @@ String key = new String(chars);             // "eat" -> "aet": the anagram group
 
 A resizable array. Use when you don't know the size, or when LeetCode wants you to return a `List`.
 
+**When to use it on LeetCode**
+
+| Problem | How it helps |
+|---|---|
+| Subsets, Permutations, Combination Sum | `path` list + `new ArrayList<>(path)` when saving |
+| Pascal's Triangle | `List<List<Integer>>` built row by row |
+| Binary Tree Level Order | One `List` per level |
+| Any problem that returns `List<…>` | Build with `add`, convert at the end if needed |
+| Graph problems | `List<List<Integer>>` adjacency list |
+
 | Method | What it does | Returns | Cost |
 |---|---|---|---|
 | `list.add(x)` | Append at the end | `true` | O(1) amortised |
@@ -165,6 +201,20 @@ int[] arr = list.stream().mapToInt(Integer::intValue).toArray();   // List<Integ
 ## HashMap and HashSet
 
 The most used structure on LeetCode. Turns "search the whole array again" (O(n²)) into "look it up" (O(n)).
+
+**When to use it on LeetCode**
+
+| Problem | How it helps |
+|---|---|
+| Two Sum | Map value → index; look up `target - x` |
+| Contains Duplicate | `set.add(x)` returns `false` on a repeat |
+| Longest Consecutive Sequence | Set of all numbers; start counting only where `x - 1` is missing |
+| Group Anagrams | Map sorted key → list of words |
+| Subarray Sum Equals K | Map prefix sum → count |
+| Longest Substring Without Repeating Characters | Map char → count (or last index) for the window |
+| Top K Frequent Elements | Map value → frequency, then a heap or buckets |
+| Clone Graph, Copy List with Random Pointer | Map old node → new node |
+| LRU Cache | Map key → node + doubly linked list (or `LinkedHashMap`) |
 
 ### HashMap
 
@@ -242,6 +292,19 @@ public int[] twoSum(int[] nums, int target) {
 
 Last in, first out, like a pile of plates. Use for matching brackets, "next greater element", undo, and turning recursion into a loop.
 
+**When to use it on LeetCode**
+
+| Problem | How it helps |
+|---|---|
+| Valid Parentheses | Push the expected closer; pop and compare |
+| Min Stack | A second stack holding the minimum so far |
+| Evaluate Reverse Polish Notation | Push numbers; pop two on an operator |
+| Daily Temperatures, Next Greater Element | Monotonic stack of indices |
+| Largest Rectangle in Histogram | Monotonic increasing stack; pop to compute areas |
+| Decode String (`3[a2[c]]`) | Stacks for counts and partial strings |
+| Simplify Path | Push folder names; pop on `..` |
+| Iterative tree traversal / DFS | Replace recursion with an explicit stack |
+
 ```java
 Deque<Integer> stack = new ArrayDeque<>();
 ```
@@ -277,6 +340,17 @@ public boolean isValid(String s) {
 ## Queue (use `ArrayDeque`)
 
 First in, first out, like a ticket line. Use for BFS: level-order traversal and shortest path in an unweighted grid or graph.
+
+**When to use it on LeetCode**
+
+| Problem | How it helps |
+|---|---|
+| Binary Tree Level Order Traversal, Right Side View | BFS, one level per `size` loop |
+| Rotting Oranges, Walls and Gates | Multi-source BFS: start with every source in the queue |
+| Shortest Path in Binary Matrix | BFS; the first arrival is the shortest |
+| Word Ladder | BFS where each word is a node |
+| Course Schedule (Kahn's) | Queue of courses with no remaining prerequisites |
+| Number of Recent Calls | Queue of timestamps; drop old ones from the front |
 
 ```java
 Queue<int[]> queue = new ArrayDeque<>();      // int[] holds {row, col} or {node, distance}
@@ -315,6 +389,16 @@ while (!q.isEmpty()) {
 
 Add and remove at **both** ends in O(1). One object covers stack, queue and the monotonic deque used in sliding window problems.
 
+**When to use it on LeetCode**
+
+| Problem | How it helps |
+|---|---|
+| Sliding Window Maximum / Minimum | Monotonic deque of indices |
+| Shortest Subarray with Sum at Least K | Monotonic deque over prefix sums (handles negatives) |
+| 0-1 BFS (edges of weight 0 or 1) | Weight-0 neighbours to the front, weight-1 to the back |
+| Design Circular Deque, palindrome checks | Add and remove at both ends |
+| Any stack or queue problem | `ArrayDeque` does both |
+
 | Method | What it does | Returns |
 |---|---|---|
 | `offerFirst(x)` / `offerLast(x)` | Add at the front / back | `true` |
@@ -345,6 +429,21 @@ public int[] maxSlidingWindow(int[] nums, int k) {
 ## PriorityQueue (heap)
 
 Always gives you the **smallest** element first (a min-heap) in O(log n). Use for "top k", "k-th largest", merging sorted lists, and Dijkstra.
+
+**When to use it on LeetCode**
+
+| Problem | How it helps |
+|---|---|
+| Kth Largest Element | Min-heap of size k; the top is the answer |
+| Kth Smallest Element / K Closest Points | Max-heap of size k; evict the largest |
+| Top K Frequent Elements / Words | Heap ordered by frequency, size k |
+| Merge K Sorted Lists | Min-heap of list heads; always take the smallest |
+| Find Median from Data Stream | Two heaps: max-heap for the lower half, min-heap for the upper half |
+| Dijkstra (Network Delay, Path With Minimum Effort) | Min-heap by distance; process the closest node next |
+| Task Scheduler, Reorganize String | Max-heap by remaining count; always pick the most frequent |
+| Meeting Rooms II | Min-heap of end times; the top is the room that frees up first |
+| Last Stone Weight | Max-heap; smash the two largest |
+| IPO, Maximum Performance of a Team | Sort by one key, heap on the other (greedy) |
 
 | Method | What it does | Returns | Cost |
 |---|---|---|---|
@@ -382,6 +481,82 @@ public int findKthLargest(int[] nums, int k) {
 // Time O(n log k), space O(k). Sorting would be O(n log n).
 ```
 
+### Example: Merge K Sorted Lists
+
+Put the head of every list in a min-heap. Repeatedly take the smallest node, attach it, and push its `next`.
+
+```java
+public ListNode mergeKLists(ListNode[] lists) {
+    PriorityQueue<ListNode> heap = new PriorityQueue<>((a, b) -> Integer.compare(a.val, b.val));
+    for (ListNode head : lists) if (head != null) heap.offer(head);
+    ListNode dummy = new ListNode(0), tail = dummy;
+    while (!heap.isEmpty()) {
+        ListNode smallest = heap.poll();      // the smallest of all current heads
+        tail.next = smallest;
+        tail = smallest;
+        if (smallest.next != null) heap.offer(smallest.next);   // its list's next candidate
+    }
+    return dummy.next;
+}
+// Time O(N log k) for N nodes across k lists; the heap never holds more than k nodes.
+```
+
+> **Say it** — "The heap holds one candidate per list, so each pick is O(log k) instead of scanning all k heads."
+
+### Example: Find Median from Data Stream (two heaps)
+
+Keep the smaller half in a **max-heap** and the larger half in a **min-heap**, with sizes equal or the lower half one bigger. The median is at the tops.
+
+```java
+class MedianFinder {
+    private final PriorityQueue<Integer> low = new PriorityQueue<>(Collections.reverseOrder()); // max-heap: smaller half
+    private final PriorityQueue<Integer> high = new PriorityQueue<>();                          // min-heap: larger half
+
+    public void addNum(int num) {
+        low.offer(num);
+        high.offer(low.poll());                     // move the largest of the low half up
+        if (high.size() > low.size()) low.offer(high.poll());   // rebalance: low may be bigger by one
+    }
+
+    public double findMedian() {
+        return low.size() > high.size() ? low.peek() : (low.peek() + (long) high.peek()) / 2.0;
+    }
+}
+// addNum O(log n), findMedian O(1).
+```
+
+> **Trap** — Pushing straight into one heap without passing through the other can leave a big number in the low half. The "push to low, move low's top to high, rebalance" dance keeps every low value ≤ every high value.
+
+### Example: Task Scheduler
+
+Tasks `A A A B B B`, cooldown `n = 2`: the same task needs 2 slots between runs. Greedy: in each round of `n + 1` slots, run the most frequent remaining tasks first.
+
+```java
+public int leastInterval(char[] tasks, int n) {
+    int[] count = new int[26];
+    for (char t : tasks) count[t - 'A']++;
+    PriorityQueue<Integer> heap = new PriorityQueue<>(Collections.reverseOrder());   // max-heap of remaining counts
+    for (int c : count) if (c > 0) heap.offer(c);
+
+    int time = 0;
+    while (!heap.isEmpty()) {
+        List<Integer> stillLeft = new ArrayList<>();
+        int slots = n + 1, used = 0;
+        while (used < slots && !heap.isEmpty()) {       // fill one cooldown round
+            int c = heap.poll() - 1;
+            if (c > 0) stillLeft.add(c);
+            used++;
+        }
+        heap.addAll(stillLeft);
+        time += heap.isEmpty() ? used : slots;          // last round needs no idle padding
+    }
+    return time;
+}
+// "AAABBB", n = 2 → A B idle A B idle A B = 8.  Time O(T log 26) ≈ O(T).
+```
+
+> **Say it** — "The most frequent task is the bottleneck, so each round I schedule the tasks with the most remaining first; a max-heap gives me that in O(log 26). There's also an O(1)-space formula: `max(tasks.length, (maxCount − 1) × (n + 1) + numberOfTasksWithMaxCount)`."
+
 > **Trap** — Printing or looping over a `PriorityQueue` does **not** give sorted order. Only `poll()` gives elements in order. The internal array is just "heap-ordered".
 
 > **Rule of thumb** — "k largest" → **min**-heap of size k. "k smallest" → **max**-heap of size k. It feels backwards, so say the reason: "the heap's top is the one I'd throw away next."
@@ -389,6 +564,18 @@ public int findKthLargest(int[] nums, int k) {
 ## TreeMap and TreeSet (sorted)
 
 Like `HashMap`/`HashSet` but kept **sorted** (a red-black tree). Every operation is O(log n). The superpower is "nearest key": floor, ceiling, lower, higher.
+
+**When to use it on LeetCode**
+
+| Problem | How it helps |
+|---|---|
+| My Calendar I / II | `floorKey`/`ceilingKey` to check neighbouring bookings |
+| Time Based Key-Value Store | `floorEntry(t)`: latest value at or before t |
+| Contains Duplicate III | TreeSet of the window; `ceiling(x - t)` |
+| Stock Price Fluctuation | TreeMap price → count for max and min |
+| Hand of Straights | TreeMap counts; always start from `firstKey()` |
+| Sliding Window Median | Two TreeSets / multisets, or two heaps with lazy deletion |
+| Count of Range Sum, Falling Squares | Ordered keys with range views (`subMap`) |
 
 | Method | What it does | Returns |
 |---|---|---|
@@ -415,6 +602,19 @@ String v = (e == null) ? "" : e.getValue();
 ## Linked list (`ListNode`)
 
 LeetCode gives you its own node class. You won't use `java.util.LinkedList` for these problems.
+
+**When to use it on LeetCode**
+
+| Problem | How it helps |
+|---|---|
+| Reverse Linked List, Reverse Nodes in k-Group | Three-pointer reversal |
+| Linked List Cycle I / II | Fast and slow pointers (Floyd) |
+| Middle of the Linked List | Fast moves 2, slow moves 1 |
+| Remove Nth Node From End | Dummy head + a pointer n steps ahead |
+| Merge Two Sorted Lists | Dummy head + `tail` pointer |
+| Reorder List, Palindrome Linked List | Find middle, reverse second half, merge or compare |
+| Add Two Numbers | Walk both lists with a carry |
+| Merge K Sorted Lists | Min-heap of heads (see PriorityQueue) |
 
 ```java
 class ListNode { int val; ListNode next; ListNode(int v) { val = v; } }
@@ -447,6 +647,19 @@ public ListNode reverseList(ListNode head) {
 class TreeNode { int val; TreeNode left, right; TreeNode(int v) { val = v; } }
 ```
 
+**When to use it on LeetCode**
+
+| Problem | How it helps |
+|---|---|
+| Maximum Depth, Balanced Binary Tree, Diameter | Post-order: combine left and right answers |
+| Same Tree, Symmetric Tree, Invert Tree | Recursion on pairs of nodes |
+| Validate BST, Kth Smallest in BST | In-order traversal is sorted |
+| Lowest Common Ancestor | Recurse; the node where both sides return non-null |
+| Level Order, Right Side View, Zigzag | BFS with a queue |
+| Path Sum, Binary Tree Maximum Path Sum | DFS carrying a running value |
+| Serialize and Deserialize | Pre-order with null markers |
+| Construct from Preorder and Inorder | Map value → inorder index |
+
 | Traversal | Order | Used for |
 |---|---|---|
 | Pre-order | node, left, right | copy or serialise a tree |
@@ -467,6 +680,19 @@ public int maxDepth(TreeNode root) {
 
 LeetCode gives edges as `int[][] edges`. Build a list of neighbours first.
 
+**When to use it on LeetCode**
+
+| Problem | How it helps |
+|---|---|
+| Number of Islands, Max Area of Island | DFS/BFS on a grid |
+| Clone Graph | DFS + map old → new |
+| Course Schedule I / II | Topological sort (in-degree + queue) |
+| Network Delay Time | Dijkstra with a PriorityQueue |
+| Pacific Atlantic Water Flow | DFS inward from the borders |
+| Word Ladder | BFS over words |
+| Cheapest Flights Within K Stops | Bellman-Ford for k rounds or BFS by level |
+| Is Graph Bipartite? | BFS/DFS 2-colouring |
+
 ```java
 List<List<Integer>> graph = new ArrayList<>();
 for (int i = 0; i < n; i++) graph.add(new ArrayList<>());
@@ -483,6 +709,18 @@ boolean[] visited = new boolean[n];
 ## Union-Find (disjoint set)
 
 Two operations: **find** which group a node belongs to, and **union** two groups. Use for "number of connected components", "redundant connection", "accounts merge".
+
+**When to use it on LeetCode**
+
+| Problem | How it helps |
+|---|---|
+| Number of Connected Components | Union every edge; count roots |
+| Graph Valid Tree | n − 1 edges and no union that returns `false` |
+| Redundant Connection | The first edge whose union returns `false` |
+| Accounts Merge | Union emails belonging to the same account |
+| Number of Provinces | Union connected cities; count groups |
+| Min Cost to Connect All Points (Kruskal) | Sort edges by cost; union if not yet connected |
+| Number of Islands II | Union new land with land neighbours as it appears |
 
 ```java
 int[] parent = new int[n];
