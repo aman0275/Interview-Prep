@@ -31,6 +31,117 @@ In a coding round you don't have time to remember whether it's `peek()` or `top(
 | "build a string in a loop" | `StringBuilder` | `String` is immutable; `+=` copies every time |
 | "connected?", "number of groups" | Union-Find (an `int[]`) | near O(1) merge and find |
 
+## The Java Collections Framework hierarchy
+
+Every structure in this module belongs to one family tree. Knowing the tree tells you **which methods an object has** (from its interfaces), **what you can swap it for** (any other class implementing the same interface), and answers several classic interview questions in one picture.
+
+> **Analogy** — Interfaces are job descriptions ("a List keeps order and allows index access"); classes are the people hired to do the job, each with different strengths. `ArrayList` and `LinkedList` both do the List job, one is fast at reading by index, the other at adding to the ends. You write code against the job description (`List<Integer> list = new ArrayList<>()`) so you can swap the person later.
+
+### The Collection side
+
+```flow
+title: Collection hierarchy (interfaces → classes)
+dir: LR
+order: fixed
+it: Iterable
+co: Collection
+li: List
+qu: Queue
+se: Set
+dq: Deque
+ss: SortedSet →\nNavigableSet
+al: ArrayList [db] @4
+ll: LinkedList [db] @4
+ad: ArrayDeque [db] @4
+pq: PriorityQueue [db] @4
+hs: HashSet [db] @4
+lhs: LinkedHashSet [db] @4
+ts: TreeSet [db] @4
+it -> co
+co -> li, qu, se
+qu -> dq
+se -> ss
+li -> al, ll
+dq -> ll, ad
+qu -> pq
+se -> hs, lhs
+ss -> ts
+```
+
+### The Map side (separate: a Map is **not** a Collection)
+
+```flow
+title: Map hierarchy (interfaces → classes)
+dir: LR
+mp: Map
+sm: SortedMap →\nNavigableMap
+cm: ConcurrentMap
+hm: HashMap [db]
+lhm: LinkedHashMap [db]
+tm: TreeMap [db]
+chm: ConcurrentHashMap [db]
+em: EnumMap [db]
+ht: Hashtable (legacy) [ext]
+mp -> hm, em, ht
+hm -> lhm
+mp -> sm
+sm -> tm
+mp -> cm
+cm -> chm
+```
+
+Plain boxes are **interfaces**; coloured boxes are the **classes** you instantiate. Arrows read "is extended or implemented by". Note that `LinkedList` implements **both** `List` and `Deque`, `LinkedHashSet` is a subclass of `HashSet`, and that legacy classes (`Vector`, `Stack`, `Hashtable`) still exist but shouldn't be used in new code.
+
+### What each interface promises
+
+| Interface | Promise | Key methods | Main classes | Reach for it when |
+|---|---|---|---|---|
+| `Iterable<T>` | Can be looped with for-each | `iterator()`, `forEach` | Everything below | — |
+| `Collection<E>` | A group of elements | `add`, `remove`, `contains`, `size`, `isEmpty`, `stream` | Everything below | Writing a method that accepts "any collection" |
+| `List<E>` | Ordered, index access, duplicates allowed | `get(i)`, `set(i, x)`, `add(i, x)`, `remove(i)`, `indexOf` | `ArrayList`, `LinkedList` | Sequences, results, backtracking paths |
+| `Set<E>` | No duplicates | `add` (returns `false` if present), `contains` | `HashSet`, `LinkedHashSet`, `TreeSet` | "Seen before?", uniqueness |
+| `SortedSet` / `NavigableSet` | Set kept in sorted order | `first`, `last`, `floor`, `ceiling`, `lower`, `higher`, `headSet`, `tailSet` | `TreeSet` | Nearest value, sorted unique values |
+| `Queue<E>` | Elements wait to be processed | `offer`, `poll`, `peek` | `ArrayDeque`, `PriorityQueue`, `LinkedList` | BFS, scheduling |
+| `Deque<E>` | Queue with **both** ends | `offerFirst/Last`, `pollFirst/Last`, `peekFirst/Last`, `push`, `pop` | `ArrayDeque`, `LinkedList` | Stacks, queues, monotonic deques |
+| `Map<K,V>` | Key → value, unique keys | `put`, `get`, `getOrDefault`, `containsKey`, `merge`, `computeIfAbsent`, `entrySet` | `HashMap`, `LinkedHashMap`, `TreeMap` | Counting, grouping, lookups |
+| `SortedMap` / `NavigableMap` | Map kept sorted by key | `firstKey`, `floorKey`, `ceilingKey`, `headMap`, `tailMap`, `subMap` | `TreeMap` | Nearest key, ordered keys |
+
+### The classes compared
+
+| Class | Backed by | get / contains | add / put | remove | Order when iterating | Nulls |
+|---|---|---|---|---|---|---|
+| `ArrayList` | Resizable array | O(1) by index; O(n) `contains` | O(1) amortised at end | O(n) (shifts) | Insertion | Yes |
+| `LinkedList` | Doubly linked list | O(n) by index | O(1) at either end | O(1) at ends | Insertion | Yes |
+| `ArrayDeque` | Circular array | O(1) at ends | O(1) at either end | O(1) at ends | Front to back | **No** |
+| `PriorityQueue` | Binary heap (array) | O(1) `peek`; O(n) `contains` | O(log n) | O(log n) `poll`; O(n) `remove(x)` | **Not sorted** | No |
+| `HashSet` | `HashMap` (keys only) | O(1) | O(1) | O(1) | None | One |
+| `LinkedHashSet` | Hash table + linked list | O(1) | O(1) | O(1) | Insertion | One |
+| `TreeSet` | Red-black tree | O(log n) | O(log n) | O(log n) | **Sorted** | No |
+| `HashMap` | Array of buckets (lists → trees) | O(1) | O(1) | O(1) | None | One null key |
+| `LinkedHashMap` | Hash table + linked list | O(1) | O(1) | O(1) | Insertion (or access order: LRU) | One null key |
+| `TreeMap` | Red-black tree | O(log n) | O(log n) | O(log n) | **Sorted by key** | No null keys |
+| `ConcurrentHashMap` | Buckets with per-bucket locking + CAS | O(1) | O(1) | O(1) | None | **No** |
+
+### The interview questions this picture answers
+
+| Question | Answer |
+|---|---|
+| Is `Map` a `Collection`? | **No.** `Map` is its own root; it has collection **views**: `keySet()`, `values()`, `entrySet()` |
+| `Collection` vs `Collections`? | `Collection` is the root **interface**; `Collections` is a **utility class** of static methods (`sort`, `reverse`, `max`, `unmodifiableList`, `synchronizedList`) |
+| Why `List<Integer> list = new ArrayList<>()` instead of `ArrayList<…> list`? | Program to the interface: you can switch to another `List` without changing callers |
+| Why not `Stack`, `Vector`, `Hashtable`? | Legacy (Java 1.0): every method synchronized (slow), and `Stack` extends `Vector`, so it allows index access. Use `ArrayDeque`, `ArrayList`, `HashMap` / `ConcurrentHashMap` |
+| `ArrayList` vs `LinkedList`? | `ArrayList` almost always: O(1) index access and cache-friendly. `LinkedList` wins only for frequent adds/removes at the ends or through an iterator, and `ArrayDeque` beats it there too |
+| `HashMap` vs `LinkedHashMap` vs `TreeMap`? | No order and fastest / insertion (or access) order / sorted keys with floor and ceiling at O(log n) |
+| `Comparable` vs `Comparator`? | `Comparable` is the class's **natural order** (`compareTo`, e.g. `String`, `Integer`); a `Comparator` is an **external** order you pass in (`(a, b) -> b - a`). `TreeMap`, `TreeSet`, `PriorityQueue` and sorts use either |
+| What do `HashSet` and `HashMap` need from keys? | Correct `equals` **and** `hashCode` (equal objects must have equal hash codes), and keys that don't change while stored |
+| What is fail-fast? | Changing a collection while iterating it with for-each throws `ConcurrentModificationException`. Use `iterator.remove()`, `removeIf`, or collect changes and apply after. Concurrent collections are fail-safe (weakly consistent) |
+| `Arrays.asList` vs `List.of` vs `new ArrayList<>(…)`? | `Arrays.asList`: fixed size, backed by the array (`set` works, `add` throws). `List.of`: fully immutable, no nulls. `new ArrayList<>(…)`: a normal mutable copy |
+| Thread-safe options? | `ConcurrentHashMap`, `CopyOnWriteArrayList` (read-heavy lists), `ConcurrentLinkedQueue`, `BlockingQueue` (`ArrayBlockingQueue`, `LinkedBlockingQueue`) for producer-consumer; `Collections.synchronizedX` wraps with one lock |
+
+> **Say it** — "The framework has two roots. `Collection`, which extends `Iterable`, splits into `List` for ordered sequences, `Set` for uniqueness with a sorted `NavigableSet` variant, and `Queue` with its double-ended `Deque`. `Map` is a separate root with `NavigableMap` for sorted keys. On LeetCode I mostly use `ArrayList`, `HashMap`, `HashSet`, `ArrayDeque` as both stack and queue, `PriorityQueue` as a heap, and `TreeMap` when I need nearest-key lookups."
+
+> **Trap** — Saying `PriorityQueue` is sorted, or that `HashMap` keeps insertion order. Neither does. Only `poll()` gives a heap's elements in order; use `LinkedHashMap` for insertion order and `TreeMap` for sorted keys.
+
 ## Arrays (`int[]`) and the `Arrays` helper
 
 Use when the size is known up front. Fastest structure in Java: no boxing, no resizing.
@@ -811,6 +922,16 @@ boolean union(int a, int b) {
 > **30 seconds** — "For lookups I default to HashMap and HashSet, which are O(1) on average. For last-in-first-out, like matching brackets, I use ArrayDeque as a stack rather than the legacy Stack class. For BFS I use ArrayDeque as a queue. For top-k problems I use a PriorityQueue, which is a min-heap by default, keeping it at size k. And when I need sorted data that changes, or the nearest key, I use a TreeMap with floorKey and ceilingKey in O(log n)."
 
 ## Practice
+
+<details class="q"><summary>Draw the Java Collections hierarchy and place ArrayDeque, LinkedList and TreeMap on it.</summary>
+
+`Iterable` → `Collection` → `List`, `Set`, `Queue`. `Queue` → `Deque` → `ArrayDeque`. `LinkedList` implements both `List` and `Deque`. `Map` is a separate root → `SortedMap` → `NavigableMap` → `TreeMap`. Point out that `Map` is not a `Collection`.
+</details>
+
+<details class="q"><summary>You remove items from an ArrayList inside a for-each loop and get ConcurrentModificationException. Why, and what are the fixes?</summary>
+
+The iterator is fail-fast: it tracks a modification count and throws if the list changes outside the iterator. Fix with `list.removeIf(x -> …)`, an explicit `Iterator` and `it.remove()`, or by building a new list. Looping by index backwards also works.
+</details>
 
 <details class="q"><summary>What's the difference between `pop()` and `poll()` on an `ArrayDeque` that's empty?</summary>
 
