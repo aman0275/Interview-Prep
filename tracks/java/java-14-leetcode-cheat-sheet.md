@@ -3,8 +3,6 @@
 
 The two modules before this one teach the tools and the patterns. This one is the page you read **ten minutes before the interview**. It answers three questions quickly: **how fast must my solution be**, **which pattern fits this problem**, and **which small tricks save time or bugs**.
 
-> **Analogy** — A doctor doesn't run every test on every patient. They look at the symptoms and narrow it down to two or three likely causes. The constraints and wording of a problem are its symptoms. Read them first and you skip most of the guessing.
-
 ## Step 1: read the constraints before anything else
 
 The input size tells you the complexity the interviewer expects. A computer does roughly **10⁸ simple operations per second**, and a test usually has about 1 second. So work backwards from n.
@@ -31,8 +29,6 @@ Other constraints that are clues:
 | Array is sorted | Binary search or two pointers; almost never a hash map |
 | Graph with up to 10⁵ nodes | O(V + E) BFS/DFS; never an adjacency matrix (10¹⁰ cells) |
 | Grid up to 1000 × 1000 | O(rows × cols) BFS/DFS, and mark visited cells |
-
-> **Say it** — "n goes up to 10⁵, so O(n²) is about 10¹⁰ operations, which is too slow. I'm aiming for O(n log n) or better." One sentence like this, before coding, shows the interviewer you think about scale.
 
 ## Step 2: identify the pattern
 
@@ -111,8 +107,6 @@ Never stay silent while hunting for the perfect answer. Say the brute force in o
 | Sort to find top k, O(n log n) | Sorting everything | Heap of size k → O(n log k) |
 | Recursion that recomputes, O(2ⁿ) | Same subproblem many times | Memoise → DP, usually O(n²) or better |
 | Rescan for the max every window, O(n·k) | Recomputing the window | Monotonic deque → O(n) |
-
-> **Say it** — "The brute force checks every pair, which is O(n²). The repeated work is searching for the second number, so if I store what I've seen in a HashMap, each search is O(1) and the whole thing becomes O(n) time and O(n) space."
 
 ## Graphs on one page
 
@@ -271,47 +265,6 @@ Space includes: extra arrays and maps, the queue or stack, and **recursion depth
 - Walk through **your own small example** line by line, tracking variables.
 - Then the edge cases: empty, one element, all the same, all negative, already sorted, very large values.
 - Check the usual bugs: off-by-one at loop ends, `int` overflow, not copying the list in backtracking, forgetting to mark visited.
-
-> **Remember this** —
-> - Constraints first: 10³ → O(n²), 10⁵ → O(n log n), 10⁶ → O(n), 20 → O(2ⁿ).
-> - Sorted → binary search or two pointers. Pairs → HashMap. Subarray → window or prefix sum. Shortest path → BFS or Dijkstra. Overlapping choices → DP. All combinations → backtracking.
-> - Ask about empty input, negatives, duplicates and sortedness before coding.
-> - Brute force out loud first, then name the bottleneck and fix it.
-> - Trace a tiny example and the edge cases before saying you're done.
-
-> **30 seconds** — "I start with the constraints: if n is up to 10⁵, I know O(n²) won't pass, so I aim for O(n log n) or O(n). Then I look at the input shape and the question. A sorted array suggests binary search or two pointers, contiguous subarrays suggest a sliding window or prefix sums, shortest steps suggest BFS, and overlapping choices suggest DP. I say the brute force and its cost, identify the repeated work, remove it with the right structure, code it, then trace a small example and the edge cases."
-
-## Practice
-
-<details class="q"><summary>n ≤ 2 × 10⁵ and the problem asks for the number of pairs with a given difference. What complexity, and how?</summary>
-
-O(n²) is 4 × 10¹⁰: too slow. Aim for O(n) or O(n log n). Put counts in a HashMap and for each value look up `value + k` (O(n)), or sort and use two pointers (O(n log n)). Mention the k = 0 case: you need values that appear at least twice.
-</details>
-
-<details class="q"><summary>n ≤ 15, "find the minimum cost to visit every city once". What does the constraint tell you?</summary>
-
-n is tiny, so exponential is expected: 2¹⁵ × 15 ≈ 500K states. That's bitmask DP: `dp[mask][last]` = cheapest cost to have visited the cities in `mask`, ending at `last`. It's the travelling salesman problem, and the constraint is the hint.
-</details>
-
-<details class="q"><summary>"Longest subarray with sum exactly k", values can be negative. Window or prefix sum?</summary>
-
-Prefix sum + HashMap. With negatives, growing the window doesn't always increase the sum, so a sliding window can't decide when to shrink. Store the **first** index where each prefix sum appeared; at each index i, if `sum - k` was seen at index j, the subarray (j, i] has sum k, with length i − j.
-</details>
-
-<details class="q"><summary>You wrote a sliding window with a for loop and a while loop inside. The interviewer says it's O(n²). How do you answer?</summary>
-
-"It's O(n) amortised. `right` moves forward n times, and `left` also only moves forward, at most n times in total across the whole run. So the inner while loop does at most n steps overall, not n per iteration of the for loop. That makes the total 2n, which is O(n)."
-</details>
-
-<details class="q"><summary>Graph with 10⁵ nodes and 2 × 10⁵ edges. Why not an adjacency matrix?</summary>
-
-A matrix needs n² = 10¹⁰ cells, which is far beyond memory, and BFS over it would take O(n²). An adjacency list uses O(V + E) memory, here about 3 × 10⁵ entries, and BFS or DFS runs in O(V + E).
-</details>
-
-<details class="q"><summary>The answer must be returned "modulo 10⁹ + 7". What two mistakes should you avoid?</summary>
-
-First, taking the modulo only at the end: the intermediate values overflow long before that. Apply it after every addition and multiplication. Second, multiplying two `int`s that are each below 10⁹ + 7: the product can reach about 10¹⁸, so cast to `long` first: `(long) a * b % MOD`.
-</details>
 
 ## Traps
 

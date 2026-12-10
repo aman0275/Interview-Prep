@@ -3,8 +3,6 @@
 
 There are thousands of LeetCode problems but only about fifteen patterns behind them. Interviewers aren't checking whether you've seen the exact problem. They're checking whether you can **spot the pattern**, explain why it fits, and write it cleanly. Each pattern below has the **clue** that gives it away, the **idea in one line**, a **template**, **one example problem** fully solved, and **what to say**.
 
-> **Analogy** — Patterns are like chess openings. A strong player doesn't calculate every move from scratch; they recognise "this is the Sicilian" and already know the first ten moves. Recognise "sorted array, find a pair" and you already know it's two pointers.
-
 ## The routine for every problem (say it out loud)
 
 1. **Repeat the problem and ask about edge cases.** Empty input? Negatives? Duplicates? How big is n?
@@ -57,8 +55,6 @@ public int[] twoSum(int[] nums, int target) {
 }
 // Time O(n), space O(1).
 ```
-
-> **Say it** — "Because it's sorted, if the sum is too small, the only way to grow it is to move the left pointer right. Each step throws away one element for good, so it's O(n)."
 
 ## Sliding window
 
@@ -121,8 +117,6 @@ public int subarraySum(int[] nums, int k) {
 // Time O(n), space O(n).
 ```
 
-> **Say it** — "If the running sum now is S and at some earlier point it was S − k, then the part in between adds up to k. So I count how many times I've seen S − k."
-
 ## Binary search
 
 **Idea:** halve the search space each step. Works on any **monotonic** yes/no question, not just "find x in a sorted array".
@@ -181,8 +175,6 @@ public int[] dailyTemperatures(int[] temps) {
 }
 // Time O(n): each index is pushed and popped once.
 ```
-
-> **Analogy** — People waiting in a line for someone taller to arrive. When a tall person shows up, everyone shorter at the back of the line gets their answer and leaves.
 
 ## DFS (depth-first search)
 
@@ -244,8 +236,6 @@ public int orangesRotting(int[][] grid) {
 }
 // Time O(rows × cols).
 ```
-
-> **Say it** — "DFS answers 'can I reach it?'. BFS answers 'what's the fewest steps?', because it explores in order of distance."
 
 ## Backtracking
 
@@ -316,8 +306,6 @@ public boolean canFinish(int n, int[][] prereqs) {
 }
 // Time O(V + E).
 ```
-
-> **Say it** — "If some courses never reach zero prerequisites, they're stuck in a cycle, so the answer is false."
 
 ## Dijkstra (shortest path with weights)
 
@@ -400,8 +388,6 @@ public int[][] merge(int[][] intervals) {
 
 **Idea:** at each step, take the choice that looks best **right now** and never go back. Fast and simple, but it's only correct when a local best choice can never hurt you later. You must be able to say **why** it's safe.
 
-> **Analogy** — Paying ₹80 with the fewest coins using ₹50, ₹20, ₹10: take the biggest coin that fits each time (50, 20, 10). That greedy choice works for normal currency. With coins 1, 3 and 4 and a total of 6, greedy picks 4 + 1 + 1 (three coins), but 3 + 3 is two. When greedy can fail like this, you need dynamic programming.
-
 ### Example: Fractional Knapsack (greedy works)
 
 You can take **part** of an item (like gold dust). Take items in order of value per kg, best first, and take a fraction of the last one.
@@ -421,8 +407,6 @@ public double fractionalKnapsack(int[][] items, int capacity) {
 }
 // Time O(n log n).
 ```
-
-> **Say it** — "Greedy is safe here because I can split items: filling with the best value-per-kg first can never be beaten. For 0/1 knapsack, where you take an item whole or not at all, greedy fails, so I'd use DP."
 
 ### Example: Non-overlapping Intervals (classic greedy proof)
 
@@ -491,8 +475,6 @@ public int knapsack(int[] weight, int[] value, int W) {
 ```
 
 Worked example: weights `{10, 20, 30}`, values `{60, 100, 120}`, `W = 50`. Greedy by value per kg (6, 5, 4) takes the 10 kg and 20 kg items for 160, then the 30 kg item doesn't fit in the 20 kg left. DP finds 20 kg + 30 kg = **220**. That's why 0/1 knapsack needs DP.
-
-> **Say it** — "Each item is a yes/no choice: `dp[w] = max(skip, take)`. I loop the capacity backwards so the 'take' reads values from before this item was considered, which is what stops me using the same item twice."
 
 LeetCode problems that are secretly 0/1 knapsack: **Partition Equal Subset Sum**, **Target Sum**, **Last Stone Weight II**, **Ones and Zeroes**.
 
@@ -567,53 +549,6 @@ public int longestCommonSubsequence(String a, String b) {
 | BFS / DFS on a graph | O(V + E) |
 | Subsets / permutations | O(2ⁿ) / O(n!) |
 | Recursion depth | counts toward space |
-
-> **Remember this** —
-> - Sorted → two pointers or binary search. Substring/subarray → sliding window (positives) or prefix sum + map (negatives).
-> - Fewest steps → BFS. Explore everything → DFS. All combinations → backtracking (choose, explore, un-choose).
-> - Next greater → monotonic stack. Top k → heap of size k. Dependencies → topological sort. Weighted shortest path → Dijkstra.
-> - Greedy only when you can say why the local choice is safe; otherwise DP.
-> - DP: say the state ("`dp[i]` means…"), the recurrence, the base case, the order.
-> - 0/1 knapsack loops capacity backwards; unbounded loops forwards.
-
-> **30 seconds** — "I start with the brute force and its cost, then look for the pattern. If the input is sorted I think two pointers or binary search; contiguous subarrays point to sliding window or prefix sums; shortest steps means BFS; all combinations means backtracking. If a greedy choice looks tempting I check it against a small counter-example, and if it fails I move to DP, where I define the state first. Then I code, trace a small example, and state time and space."
-
-## Practice
-
-<details class="q"><summary>Find the length of the longest subarray with sum ≤ k. All numbers are positive. Which pattern?</summary>
-
-Sliding window. With only positives, adding an element can only increase the sum and removing one can only decrease it, so you grow `right` and shrink `left` while the sum is over k. O(n). If negatives were allowed, the window logic breaks and you'd need prefix sums with a sorted structure.
-</details>
-
-<details class="q"><summary>Coins are {1, 3, 4}, amount 6. What does greedy give, and what's right?</summary>
-
-Greedy takes 4, then 1, then 1: three coins. The best is 3 + 3: two coins. Greedy fails because taking the biggest coin early blocks a better combination later. That's the sign to use DP (Coin Change: `dp[a] = min(dp[a], dp[a - c] + 1)`).
-</details>
-
-<details class="q"><summary>Why does the 0/1 knapsack inner loop go from W down to weight[i]?</summary>
-
-`dp[w - weight[i]]` must still hold the value from **before** item i was considered. Going backwards, the smaller capacities haven't been updated for item i yet, so each item is taken at most once. Going forwards would let the same item be added again and again, which is exactly the unbounded knapsack (Coin Change).
-</details>
-
-<details class="q"><summary>When do you choose BFS over DFS on a grid?</summary>
-
-BFS when the question asks for the **shortest** path or **minimum** steps in an unweighted grid, because BFS reaches cells in order of distance. DFS when you just need to visit or count connected regions (islands), or need every path. On a very large grid, BFS also avoids recursion depth limits.
-</details>
-
-<details class="q"><summary>"Minimum capacity of a ship to deliver all packages within D days." What's the approach?</summary>
-
-Binary search on the answer. The capacity ranges from the heaviest package (anything smaller can't carry it) to the total weight (one day). For a candidate capacity, simulate greedily how many days it takes. If it fits in D days, try smaller; otherwise try bigger. O(n log(sum)).
-</details>
-
-<details class="q"><summary>Permutations of [1, 2, 3]: how does the code differ from Subsets?</summary>
-
-Subsets loops from `start` and recurses with `i + 1`, so order doesn't matter and each element is picked once. Permutations loop from 0 every time and skip elements already in the path using a `boolean[] used`, adding to the result only when the path has length n. Same choose, explore, un-choose shape, with `used[i] = true/false` around the recursive call.
-</details>
-
-<details class="q"><summary>Dijkstra gives a wrong answer. The graph has a negative edge. Why, and what do you use?</summary>
-
-Dijkstra assumes that once a node is popped with the smallest distance, nothing can make it shorter later. A negative edge breaks that. Use Bellman-Ford (O(V × E)), which relaxes every edge V − 1 times and can also detect negative cycles.
-</details>
 
 ## Traps
 

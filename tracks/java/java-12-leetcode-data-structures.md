@@ -1,15 +1,12 @@
 # LeetCode in Java: data structures and their methods
 <!-- day: 9 | short: LeetCode data structures -->
 
-In a coding round you don't have time to remember whether it's `peek()` or `top()`, or whether `poll()` throws on an empty queue. This module is a cheat sheet: for each data structure, **when to reach for it**, every method you'll actually use with **what it does and what it returns**, and the **one or two things interviewers notice**.
-
-> **Analogy** — Think of this as your toolbox. A carpenter doesn't think "what is a hammer?" mid-job; they just grab it. The goal here is the same: see "I need the most recent thing" and your hand goes straight to `ArrayDeque` with `push`/`pop`/`peek`.
+In a coding round you don't have time to remember whether it's `peek()` or `top()`, or whether `poll()` throws on an empty queue. For each data structure: **when to use it**, the methods you'll actually use with **what they return**, and the mistakes to avoid.
 
 ## How to read the tables
 
 - **Returns** tells you what comes back, including what happens when the structure is empty. This is where most bugs come from.
-- In the **When to use it on LeetCode** tables, **#** is the LeetCode problem number and **★** marks the must-know problems: solve those first.
-- **Cost** is the time complexity. Say it out loud in the interview; it's free points.
+- **Cost** is the time complexity.
 - A quick rule for queues and deques: methods come in pairs. One **throws** an exception when empty or full; the other **returns a special value** (`null` or `false`). On LeetCode, use the safe version (`offer`, `poll`, `peek`) and check for `null` or `isEmpty()` yourself.
 
 | Action | Throws if empty | Returns `null` if empty |
@@ -33,9 +30,7 @@ In a coding round you don't have time to remember whether it's `peek()` or `top(
 
 ## The Java Collections Framework hierarchy
 
-Every structure in this module belongs to one family tree. Knowing the tree tells you **which methods an object has** (from its interfaces), **what you can swap it for** (any other class implementing the same interface), and answers several classic interview questions in one picture.
-
-> **Analogy** — Interfaces are job descriptions ("a List keeps order and allows index access"); classes are the people hired to do the job, each with different strengths. `ArrayList` and `LinkedList` both do the List job, one is fast at reading by index, the other at adding to the ends. You write code against the job description (`List<Integer> list = new ArrayList<>()`) so you can swap the person later.
+Plain boxes are **interfaces** (what it can do); coloured boxes are the **classes** you create. Write `List<Integer> list = new ArrayList<>()`: declare the interface, create the class.
 
 ### The Collection side
 
@@ -68,79 +63,27 @@ se -> hs, lhs
 ss -> ts
 ```
 
-### The Map side (separate: a Map is **not** a Collection)
+### The Map side
 
 ```flow
 title: Map hierarchy (interfaces → classes)
 dir: LR
 mp: Map
 sm: SortedMap →\nNavigableMap
-cm: ConcurrentMap
 hm: HashMap [db]
 lhm: LinkedHashMap [db]
 tm: TreeMap [db]
-chm: ConcurrentHashMap [db]
-em: EnumMap [db]
-ht: Hashtable (legacy) [ext]
-mp -> hm, em, ht
+mp -> hm
 hm -> lhm
 mp -> sm
 sm -> tm
-mp -> cm
-cm -> chm
 ```
 
-Plain boxes are **interfaces**; coloured boxes are the **classes** you instantiate. Arrows read "is extended or implemented by". Note that `LinkedList` implements **both** `List` and `Deque`, `LinkedHashSet` is a subclass of `HashSet`, and that legacy classes (`Vector`, `Stack`, `Hashtable`) still exist but shouldn't be used in new code.
-
-### What each interface promises
-
-| Interface | Promise | Key methods | Main classes | Reach for it when |
-|---|---|---|---|---|
-| `Iterable<T>` | Can be looped with for-each | `iterator()`, `forEach` | Everything below | — |
-| `Collection<E>` | A group of elements | `add`, `remove`, `contains`, `size`, `isEmpty`, `stream` | Everything below | Writing a method that accepts "any collection" |
-| `List<E>` | Ordered, index access, duplicates allowed | `get(i)`, `set(i, x)`, `add(i, x)`, `remove(i)`, `indexOf` | `ArrayList`, `LinkedList` | Sequences, results, backtracking paths |
-| `Set<E>` | No duplicates | `add` (returns `false` if present), `contains` | `HashSet`, `LinkedHashSet`, `TreeSet` | "Seen before?", uniqueness |
-| `SortedSet` / `NavigableSet` | Set kept in sorted order | `first`, `last`, `floor`, `ceiling`, `lower`, `higher`, `headSet`, `tailSet` | `TreeSet` | Nearest value, sorted unique values |
-| `Queue<E>` | Elements wait to be processed | `offer`, `poll`, `peek` | `ArrayDeque`, `PriorityQueue`, `LinkedList` | BFS, scheduling |
-| `Deque<E>` | Queue with **both** ends | `offerFirst/Last`, `pollFirst/Last`, `peekFirst/Last`, `push`, `pop` | `ArrayDeque`, `LinkedList` | Stacks, queues, monotonic deques |
-| `Map<K,V>` | Key → value, unique keys | `put`, `get`, `getOrDefault`, `containsKey`, `merge`, `computeIfAbsent`, `entrySet` | `HashMap`, `LinkedHashMap`, `TreeMap` | Counting, grouping, lookups |
-| `SortedMap` / `NavigableMap` | Map kept sorted by key | `firstKey`, `floorKey`, `ceilingKey`, `headMap`, `tailMap`, `subMap` | `TreeMap` | Nearest key, ordered keys |
-
-### The classes compared
-
-| Class | Backed by | get / contains | add / put | remove | Order when iterating | Nulls |
-|---|---|---|---|---|---|---|
-| `ArrayList` | Resizable array | O(1) by index; O(n) `contains` | O(1) amortised at end | O(n) (shifts) | Insertion | Yes |
-| `LinkedList` | Doubly linked list | O(n) by index | O(1) at either end | O(1) at ends | Insertion | Yes |
-| `ArrayDeque` | Circular array | O(1) at ends | O(1) at either end | O(1) at ends | Front to back | **No** |
-| `PriorityQueue` | Binary heap (array) | O(1) `peek`; O(n) `contains` | O(log n) | O(log n) `poll`; O(n) `remove(x)` | **Not sorted** | No |
-| `HashSet` | `HashMap` (keys only) | O(1) | O(1) | O(1) | None | One |
-| `LinkedHashSet` | Hash table + linked list | O(1) | O(1) | O(1) | Insertion | One |
-| `TreeSet` | Red-black tree | O(log n) | O(log n) | O(log n) | **Sorted** | No |
-| `HashMap` | Array of buckets (lists → trees) | O(1) | O(1) | O(1) | None | One null key |
-| `LinkedHashMap` | Hash table + linked list | O(1) | O(1) | O(1) | Insertion (or access order: LRU) | One null key |
-| `TreeMap` | Red-black tree | O(log n) | O(log n) | O(log n) | **Sorted by key** | No null keys |
-| `ConcurrentHashMap` | Buckets with per-bucket locking + CAS | O(1) | O(1) | O(1) | None | **No** |
-
-### The interview questions this picture answers
-
-| Question | Answer |
-|---|---|
-| Is `Map` a `Collection`? | **No.** `Map` is its own root; it has collection **views**: `keySet()`, `values()`, `entrySet()` |
-| `Collection` vs `Collections`? | `Collection` is the root **interface**; `Collections` is a **utility class** of static methods (`sort`, `reverse`, `max`, `unmodifiableList`, `synchronizedList`) |
-| Why `List<Integer> list = new ArrayList<>()` instead of `ArrayList<…> list`? | Program to the interface: you can switch to another `List` without changing callers |
-| Why not `Stack`, `Vector`, `Hashtable`? | Legacy (Java 1.0): every method synchronized (slow), and `Stack` extends `Vector`, so it allows index access. Use `ArrayDeque`, `ArrayList`, `HashMap` / `ConcurrentHashMap` |
-| `ArrayList` vs `LinkedList`? | `ArrayList` almost always: O(1) index access and cache-friendly. `LinkedList` wins only for frequent adds/removes at the ends or through an iterator, and `ArrayDeque` beats it there too |
-| `HashMap` vs `LinkedHashMap` vs `TreeMap`? | No order and fastest / insertion (or access) order / sorted keys with floor and ceiling at O(log n) |
-| `Comparable` vs `Comparator`? | `Comparable` is the class's **natural order** (`compareTo`, e.g. `String`, `Integer`); a `Comparator` is an **external** order you pass in (`(a, b) -> b - a`). `TreeMap`, `TreeSet`, `PriorityQueue` and sorts use either |
-| What do `HashSet` and `HashMap` need from keys? | Correct `equals` **and** `hashCode` (equal objects must have equal hash codes), and keys that don't change while stored |
-| What is fail-fast? | Changing a collection while iterating it with for-each throws `ConcurrentModificationException`. Use `iterator.remove()`, `removeIf`, or collect changes and apply after. Concurrent collections are fail-safe (weakly consistent) |
-| `Arrays.asList` vs `List.of` vs `new ArrayList<>(…)`? | `Arrays.asList`: fixed size, backed by the array (`set` works, `add` throws). `List.of`: fully immutable, no nulls. `new ArrayList<>(…)`: a normal mutable copy |
-| Thread-safe options? | `ConcurrentHashMap`, `CopyOnWriteArrayList` (read-heavy lists), `ConcurrentLinkedQueue`, `BlockingQueue` (`ArrayBlockingQueue`, `LinkedBlockingQueue`) for producer-consumer; `Collections.synchronizedX` wraps with one lock |
-
-> **Say it** — "The framework has two roots. `Collection`, which extends `Iterable`, splits into `List` for ordered sequences, `Set` for uniqueness with a sorted `NavigableSet` variant, and `Queue` with its double-ended `Deque`. `Map` is a separate root with `NavigableMap` for sorted keys. On LeetCode I mostly use `ArrayList`, `HashMap`, `HashSet`, `ArrayDeque` as both stack and queue, `PriorityQueue` as a heap, and `TreeMap` when I need nearest-key lookups."
-
-> **Trap** — Saying `PriorityQueue` is sorted, or that `HashMap` keeps insertion order. Neither does. Only `poll()` gives a heap's elements in order; use `LinkedHashMap` for insertion order and `TreeMap` for sorted keys.
+- **List**: ordered, allows duplicates → `ArrayList` (use this), `LinkedList`.
+- **Set**: no duplicates → `HashSet` (no order), `LinkedHashSet` (insertion order), `TreeSet` (sorted).
+- **Queue / Deque**: `ArrayDeque` (stack and queue), `PriorityQueue` (heap).
+- **Map**: key → value, and **not** a `Collection` → `HashMap` (no order), `LinkedHashMap` (insertion order), `TreeMap` (sorted keys).
+- Avoid the old classes `Stack`, `Vector`, `Hashtable`.
 
 ## Arrays (`int[]`) and the `Arrays` helper
 
@@ -148,20 +91,15 @@ Use when the size is known up front. Fastest structure in Java: no boxing, no re
 
 **When to use it on LeetCode**
 
-**Spot it**: fixed size, indices, "in place", "O(1) extra space", values in the range 1..n.
-
-| # | Problem | How it helps | Time |
-|---|---|---|---|
-| 167 | ★ Two Sum II | Sorted: two pointers from both ends | O(n) |
-| 15 | ★ 3Sum | Sort, fix one, two pointers on the rest; skip duplicates | O(n²) |
-| 11 | ★ Container With Most Water | Two pointers; move the shorter wall | O(n) |
-| 238 | ★ Product of Array Except Self | Prefix and suffix products, no division | O(n) |
-| 303 | Range Sum Query (immutable) | Prefix sum array: `sum(a..b) = p[b+1] - p[a]` | O(1) per query |
-| 56 | ★ Merge Intervals | `Arrays.sort` by start, then one pass | O(n log n) |
-| 448 | Find All Numbers Disappeared | Values 1..n: mark index `x-1` negative | O(n), O(1) space |
-| 41 | First Missing Positive | Cyclic sort: put each x at index x−1 | O(n), O(1) space |
-| 189 | Rotate Array | Reverse all, then reverse both parts | O(n), O(1) space |
-| 198 | ★ House Robber / 322 Coin Change | `int[]` as the DP table | O(n) / O(n·k) |
+| Problem | How it helps |
+|---|---|
+| Two Sum II | Sorted: two pointers from both ends |
+| 3Sum | Sort, fix one, two pointers on the rest; skip duplicates |
+| Container With Most Water | Two pointers; move the shorter wall |
+| Product of Array Except Self | Prefix and suffix products, no division |
+| Merge Intervals | `Arrays.sort` by start, then one pass |
+| First Missing Positive | Cyclic sort: put each x at index x−1 |
+| House Robber / Coin Change | `int[]` as the DP table |
 
 | Method | What it does | Returns | Cost |
 |---|---|---|---|
@@ -200,18 +138,14 @@ int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};    // the 4 neighbours, used 
 
 **When to use it on LeetCode**
 
-**Spot it**: "anagram", "palindrome", "only lowercase letters", "build or decode a string".
-
-| # | Problem | How it helps | Time |
-|---|---|---|---|
-| 242 | ★ Valid Anagram / 383 Ransom Note | `int[26]` counts, compare or decrement | O(n) |
-| 49 | ★ Group Anagrams | Sorted chars (or the count array) as a map key | O(n·k log k) |
-| 125 | ★ Valid Palindrome | Two pointers, skip non-alphanumerics | O(n) |
-| 5 | ★ Longest Palindromic Substring | Expand around each of 2n−1 centres | O(n²) |
-| 151 | Reverse Words in a String | `trim().split("\\s+")`, join in reverse | O(n) |
-| 22 | ★ Generate Parentheses / 17 Letter Combinations | `StringBuilder` + `deleteCharAt` in backtracking | O(output) |
-| 271 | Encode and Decode Strings | Length prefix: `len + "#" + str` | O(n) |
-| 14 | Longest Common Prefix | Compare `charAt(i)` across all words | O(total chars) |
+| Problem | How it helps |
+|---|---|
+| Valid Anagram / Ransom Note | `int[26]` counts, compare or decrement |
+| Group Anagrams | Sorted chars (or the count array) as a map key |
+| Valid Palindrome | Two pointers, skip non-alphanumerics |
+| Longest Palindromic Substring | Expand around each of 2n−1 centres |
+| Reverse Words in a String | `trim().split("\\s+")`, join in reverse |
+| Generate Parentheses / Letter Combinations | `StringBuilder` + `deleteCharAt` in backtracking |
 
 ### String
 
@@ -277,14 +211,12 @@ A resizable array. Use when you don't know the size, or when LeetCode wants you 
 
 **When to use it on LeetCode**
 
-**Spot it**: the answer is a `List`, or the size isn't known up front.
-
-| # | Problem | How it helps | Time |
-|---|---|---|---|
-| 78 | ★ Subsets / 46 Permutations / 39 Combination Sum | `path` + `new ArrayList<>(path)` when saving | O(2ⁿ·n) / O(n!·n) |
-| 118 | Pascal's Triangle | Build each row from the previous one | O(n²) |
-| 102 | ★ Binary Tree Level Order | One list per level | O(n) |
-| 207 | ★ Course Schedule (any graph) | `List<List<Integer>>` adjacency list | O(V+E) |
+| Problem | How it helps |
+|---|---|
+| Subsets / Permutations / Combination Sum | `path` + `new ArrayList<>(path)` when saving |
+| Pascal's Triangle | Build each row from the previous one |
+| Binary Tree Level Order | One list per level |
+| Course Schedule (any graph) | `List<List<Integer>>` adjacency list |
 
 | Method | What it does | Returns | Cost |
 |---|---|---|---|
@@ -323,19 +255,16 @@ The most used structure on LeetCode. Turns "search the whole array again" (O(n²
 
 **When to use it on LeetCode**
 
-**Spot it**: "seen before?", "count", "pair that sums to", "group by", "first unique", or any O(n²) search you want to make O(n).
-
-| # | Problem | How it helps | Time |
-|---|---|---|---|
-| 1 | ★ Two Sum | Map value → index; look up `target − x` before inserting | O(n) |
-| 217 | ★ Contains Duplicate | `set.add(x)` returns `false` on a repeat | O(n) |
-| 128 | ★ Longest Consecutive Sequence | Set of all numbers; only count from x where x−1 is missing | O(n) |
-| 49 | ★ Group Anagrams | Map sorted key → list of words | O(n·k log k) |
-| 560 | ★ Subarray Sum Equals K | Map prefix sum → count; seed `put(0, 1)` | O(n) |
-| 3 | ★ Longest Substring Without Repeating Characters | Map char → last index, jump `left` | O(n) |
-| 347 | ★ Top K Frequent Elements | Map value → frequency, then heap or buckets | O(n log k) / O(n) |
-| 133 | Clone Graph / 138 Copy List with Random Pointer | Map old node → new node | O(n) |
-| 146 | ★ LRU Cache | Map key → node + doubly linked list (or `LinkedHashMap`) | O(1) per op |
+| Problem | How it helps |
+|---|---|
+| Two Sum | Map value → index; look up `target − x` before inserting |
+| Contains Duplicate | `set.add(x)` returns `false` on a repeat |
+| Longest Consecutive Sequence | Set of all numbers; only count from x where x−1 is missing |
+| Group Anagrams | Map sorted key → list of words |
+| Subarray Sum Equals K | Map prefix sum → count; seed `put(0, 1)` |
+| Longest Substring Without Repeating Characters | Map char → last index, jump `left` |
+| Top K Frequent Elements | Map value → frequency, then heap or buckets |
+| LRU Cache | Map key → node + doubly linked list (or `LinkedHashMap`) |
 
 ### HashMap
 
@@ -392,8 +321,6 @@ return false;
 
 > **Trap** — `int[]` as a map key or set element compares by **reference**, so two arrays with the same values are different keys. Convert to a `String` (`Arrays.toString(arr)`) or a `List<Integer>` first.
 
-> **Say it** — "A HashMap gives average O(1) lookups. Worst case is O(log n) per bucket since Java 8, when a bucket with many collisions turns into a red-black tree. Iteration order isn't guaranteed; I'd use `LinkedHashMap` if I needed insertion order, or `TreeMap` for sorted keys."
-
 ### Example: Two Sum
 
 ```java
@@ -415,18 +342,14 @@ Last in, first out, like a pile of plates. Use for matching brackets, "next grea
 
 **When to use it on LeetCode**
 
-**Spot it**: matching pairs, "most recent", undo, nested structure, "next greater/smaller".
-
-| # | Problem | How it helps | Time |
-|---|---|---|---|
-| 20 | ★ Valid Parentheses | Push the expected closer; pop and compare | O(n) |
-| 155 | ★ Min Stack | Second stack holding the minimum so far | O(1) per op |
-| 150 | Evaluate Reverse Polish Notation | Push numbers; pop two on an operator | O(n) |
-| 739 | ★ Daily Temperatures / 496 Next Greater Element | Monotonic decreasing stack of indices | O(n) |
-| 84 | Largest Rectangle in Histogram | Monotonic increasing stack; area on pop | O(n) |
-| 394 | ★ Decode String | Stack of counts + stack of partial strings | O(output) |
-| 71 | Simplify Path | Push folder names, pop on `..` | O(n) |
-| 94 | Binary Tree Inorder (iterative) | Explicit stack replaces recursion | O(n) |
+| Problem | How it helps |
+|---|---|
+| Valid Parentheses | Push the expected closer; pop and compare |
+| Min Stack | Second stack holding the minimum so far |
+| Evaluate Reverse Polish Notation | Push numbers; pop two on an operator |
+| Daily Temperatures / Next Greater Element | Monotonic decreasing stack of indices |
+| Largest Rectangle in Histogram | Monotonic increasing stack; area on pop |
+| Decode String | Stack of counts + stack of partial strings |
 
 ```java
 Deque<Integer> stack = new ArrayDeque<>();
@@ -466,16 +389,14 @@ First in, first out, like a ticket line. Use for BFS: level-order traversal and 
 
 **When to use it on LeetCode**
 
-**Spot it**: "level by level", "minimum steps/moves", "spreads each minute", shortest path with equal weights.
-
-| # | Problem | How it helps | Time |
-|---|---|---|---|
-| 102 | ★ Level Order / 199 Right Side View | BFS, freeze `size` per level | O(n) |
-| 994 | ★ Rotting Oranges | Multi-source BFS: all rotten oranges start in the queue | O(rows·cols) |
-| 1091 | Shortest Path in Binary Matrix | BFS; the first arrival is the shortest | O(n²) |
-| 127 | ★ Word Ladder | BFS where each word is a node | O(n·L²) |
-| 207 | ★ Course Schedule (Kahn's) | Queue of courses with zero in-degree | O(V+E) |
-| 933 | Number of Recent Calls | Drop timestamps older than the window from the front | O(1) amortised |
+| Problem | How it helps |
+|---|---|
+| Level Order / Right Side View | BFS, freeze `size` per level |
+| Rotting Oranges | Multi-source BFS: all rotten oranges start in the queue |
+| Shortest Path in Binary Matrix | BFS; the first arrival is the shortest |
+| Word Ladder | BFS where each word is a node |
+| Course Schedule (Kahn's) | Queue of courses with zero in-degree |
+| Number of Recent Calls | Drop timestamps older than the window from the front |
 
 ```java
 Queue<int[]> queue = new ArrayDeque<>();      // int[] holds {row, col} or {node, distance}
@@ -516,14 +437,12 @@ Add and remove at **both** ends in O(1). One object covers stack, queue and the 
 
 **When to use it on LeetCode**
 
-**Spot it**: "max/min of every window", or you need to add/remove at both ends.
-
-| # | Problem | How it helps | Time |
-|---|---|---|---|
-| 239 | ★ Sliding Window Maximum | Monotonic deque of indices, front is the max | O(n) |
-| 862 | Shortest Subarray with Sum at Least K | Monotonic deque over prefix sums (works with negatives) | O(n) |
-| 1368 | Min Cost to Make a Valid Path in a Grid | 0-1 BFS: cost-0 moves to the front, cost-1 to the back | O(rows·cols) |
-| 641 | Design Circular Deque | Add and remove at both ends | O(1) per op |
+| Problem | How it helps |
+|---|---|
+| Sliding Window Maximum | Monotonic deque of indices, front is the max |
+| Shortest Subarray with Sum at Least K | Monotonic deque over prefix sums (works with negatives) |
+| Min Cost to Make a Valid Path in a Grid | 0-1 BFS: cost-0 moves to the front, cost-1 to the back |
+| Design Circular Deque | Add and remove at both ends |
 
 | Method | What it does | Returns |
 |---|---|---|
@@ -558,20 +477,16 @@ Always gives you the **smallest** element first (a min-heap) in O(log n). Use fo
 
 **When to use it on LeetCode**
 
-**Spot it**: "k-th", "top k", "k closest", "merge sorted", "median", "cheapest/smallest next", "schedule by priority".
-
-| # | Problem | How it helps | Time |
-|---|---|---|---|
-| 215 | ★ Kth Largest Element | Min-heap of size k; the top is the answer | O(n log k) |
-| 973 | ★ K Closest Points to Origin | Max-heap of size k by distance; evict the farthest | O(n log k) |
-| 347 | ★ Top K Frequent Elements / 692 Words | Heap by frequency, size k | O(n log k) |
-| 23 | ★ Merge K Sorted Lists | Min-heap of list heads; always take the smallest | O(N log k) |
-| 295 | ★ Find Median from Data Stream | Two heaps: max-heap low half, min-heap high half | O(log n) add, O(1) median |
-| 743 | ★ Network Delay Time (Dijkstra) | Min-heap by distance; skip stale entries | O(E log V) |
-| 621 | ★ Task Scheduler / 767 Reorganize String | Max-heap by remaining count | O(n) |
-| 253 | ★ Meeting Rooms II | Sort by start; min-heap of end times | O(n log n) |
-| 1046 | Last Stone Weight | Max-heap; smash the two largest | O(n log n) |
-| 502 | IPO | Sort by capital, max-heap of affordable profits (greedy) | O(n log n) |
+| Problem | How it helps |
+|---|---|
+| Kth Largest Element | Min-heap of size k; the top is the answer |
+| K Closest Points to Origin | Max-heap of size k by distance; evict the farthest |
+| Top K Frequent Elements / Words | Heap by frequency, size k |
+| Merge K Sorted Lists | Min-heap of list heads; always take the smallest |
+| Find Median from Data Stream | Two heaps: max-heap low half, min-heap high half |
+| Network Delay Time (Dijkstra) | Min-heap by distance; skip stale entries |
+| Task Scheduler / Reorganize String | Max-heap by remaining count |
+| Meeting Rooms II | Sort by start; min-heap of end times |
 
 | Method | What it does | Returns | Cost |
 |---|---|---|---|
@@ -629,13 +544,6 @@ public ListNode mergeKLists(ListNode[] lists) {
 // Time O(N log k) for N nodes across k lists; the heap never holds more than k nodes.
 ```
 
-> **Say it** — "The heap holds one candidate per list, so each pick is O(log k) instead of scanning all k heads."
-
-**Interviewer follow-ups**
-- *"Can you do it without a heap?"* Divide and conquer: merge lists in pairs (1+2, 3+4, …), then merge the results, like merge sort. Also O(N log k), with O(1) extra space besides recursion.
-- *"Why not merge them one by one?"* The merged list keeps growing, so it's O(N·k).
-- *"What if the lists are huge files on disk?"* The same heap idea is the classic **k-way external merge**: keep one buffered reader per file in the heap.
-
 ### Example: Find Median from Data Stream (two heaps)
 
 Keep the smaller half in a **max-heap** and the larger half in a **min-heap**, with sizes equal or the lower half one bigger. The median is at the tops.
@@ -657,13 +565,6 @@ class MedianFinder {
 }
 // addNum O(log n), findMedian O(1).
 ```
-
-> **Trap** — Pushing straight into one heap without passing through the other can leave a big number in the low half. The "push to low, move low's top to high, rebalance" dance keeps every low value ≤ every high value.
-
-**Interviewer follow-ups**
-- *"What if all numbers are between 0 and 100?"* Use a `int[101]` count array and walk it to the middle: O(1) add, O(100) median.
-- *"What if 99% of numbers are in 0–100?"* Count array for that range plus two counters (or small heaps) for the outliers.
-- *"Median of a sliding window?"* Two heaps with **lazy deletion** (remember removed values in a map, drop them when they reach the top), or two `TreeMap`s with counts.
 
 ### Example: Task Scheduler
 
@@ -693,15 +594,9 @@ public int leastInterval(char[] tasks, int n) {
 // "AAABBB", n = 2 → A B idle A B idle A B = 8.  Time O(T log 26) ≈ O(T).
 ```
 
-> **Say it** — "The most frequent task is the bottleneck, so each round I schedule the tasks with the most remaining first; a max-heap gives me that in O(log 26). There's also an O(1)-space formula: `max(tasks.length, (maxCount − 1) × (n + 1) + numberOfTasksWithMaxCount)`."
-
-**Interviewer follow-ups**
-- *"Explain the formula."* The most frequent task forms `maxCount − 1` full blocks of `n + 1` slots, plus a final row holding every task tied for the max count. If there are more tasks than those slots, there's no idle time at all, so the answer is just `tasks.length`.
-- *"Output the actual order, not just the length?"* Keep the heap, and record each task as it's scheduled; put tasks in cooldown on a queue with the time they're ready again (this is also how Reorganize String #767 is solved).
-
 > **Trap** — Printing or looping over a `PriorityQueue` does **not** give sorted order. Only `poll()` gives elements in order. The internal array is just "heap-ordered".
 
-> **Rule of thumb** — "k largest" → **min**-heap of size k. "k smallest" → **max**-heap of size k. It feels backwards, so say the reason: "the heap's top is the one I'd throw away next."
+> **Rule of thumb** — "k largest" → **min**-heap of size k. "k smallest" → **max**-heap of size k. The heap's top is the one you throw away next.
 
 ## TreeMap and TreeSet (sorted)
 
@@ -709,16 +604,13 @@ Like `HashMap`/`HashSet` but kept **sorted** (a red-black tree). Every operation
 
 **When to use it on LeetCode**
 
-**Spot it**: "closest value ≤ / ≥ x", "sorted while inserting", "booking overlaps", "value at or before time t".
-
-| # | Problem | How it helps | Time |
-|---|---|---|---|
-| 729 | ★ My Calendar I | `floorKey`/`ceilingKey` to check neighbouring bookings | O(log n) per booking |
-| 981 | ★ Time Based Key-Value Store | `floorEntry(t)`: latest value at or before t | O(log n) |
-| 220 | Contains Duplicate III | TreeSet of the window; `ceiling(x − t)` | O(n log k) |
-| 2034 | Stock Price Fluctuation | TreeMap price → count for max and min | O(log n) |
-| 846 | Hand of Straights | TreeMap counts; always start from `firstKey()` | O(n log n) |
-| 352 | Data Stream as Disjoint Intervals | `floorKey`/`higherKey` to merge neighbours | O(log n) per add |
+| Problem | How it helps |
+|---|---|
+| My Calendar I | `floorKey`/`ceilingKey` to check neighbouring bookings |
+| Time Based Key-Value Store | `floorEntry(t)`: latest value at or before t |
+| Contains Duplicate III | TreeSet of the window; `ceiling(x − t)` |
+| Stock Price Fluctuation | TreeMap price → count for max and min |
+| Hand of Straights | TreeMap counts; always start from `firstKey()` |
 
 | Method | What it does | Returns |
 |---|---|---|
@@ -740,26 +632,20 @@ Map.Entry<Integer, String> e = history.floorEntry(3);    // key 1 -> "a"
 String v = (e == null) ? "" : e.getValue();
 ```
 
-> **Say it** — "If I need sorted order **and** updates as I go, a `TreeMap` gives O(log n) insert and O(log n) nearest-key lookups. Sorting once is fine if the data doesn't change; a heap is fine if I only ever need the min."
-
 ## Linked list (`ListNode`)
 
 LeetCode gives you its own node class. You won't use `java.util.LinkedList` for these problems.
 
 **When to use it on LeetCode**
 
-**Spot it**: you're given a `ListNode` head; "in place", "middle", "cycle", "k-th from the end".
-
-| # | Problem | How it helps | Time |
-|---|---|---|---|
-| 206 | ★ Reverse Linked List | Three pointers: prev, cur, next | O(n) |
-| 141 | ★ Linked List Cycle / 142 Cycle II | Fast and slow pointers (Floyd) | O(n), O(1) space |
-| 876 | Middle of the Linked List | Fast moves 2, slow moves 1 | O(n) |
-| 19 | ★ Remove Nth Node From End | Dummy head + a pointer n steps ahead | O(n) |
-| 21 | ★ Merge Two Sorted Lists | Dummy head + `tail` pointer | O(n+m) |
-| 143 | ★ Reorder List / 234 Palindrome Linked List | Find middle, reverse second half, merge or compare | O(n) |
-| 2 | Add Two Numbers | Walk both lists with a carry | O(n) |
-| 25 | Reverse Nodes in k-Group | Reverse k at a time, reconnect | O(n) |
+| Problem | How it helps |
+|---|---|
+| Reverse Linked List | Three pointers: prev, cur, next |
+| Linked List Cycle / Cycle II | Fast and slow pointers (Floyd) |
+| Remove Nth Node From End | Dummy head + a pointer n steps ahead |
+| Merge Two Sorted Lists | Dummy head + `tail` pointer |
+| Reorder List / Palindrome Linked List | Find middle, reverse second half, merge or compare |
+| Reverse Nodes in k-Group | Reverse k at a time, reconnect |
 
 ```java
 class ListNode { int val; ListNode next; ListNode(int v) { val = v; } }
@@ -794,18 +680,14 @@ class TreeNode { int val; TreeNode left, right; TreeNode(int v) { val = v; } }
 
 **When to use it on LeetCode**
 
-**Spot it**: you're given a `TreeNode` root. Ask: does the parent need the children's answers (post-order), or do I go level by level (BFS)?
-
-| # | Problem | How it helps | Time |
-|---|---|---|---|
-| 104 | ★ Maximum Depth / 110 Balanced / 543 Diameter | Post-order: combine left and right answers | O(n) |
-| 226 | ★ Invert Tree / 100 Same Tree / 101 Symmetric | Recurse on node (pairs) | O(n) |
-| 98 | ★ Validate BST / 230 Kth Smallest in BST | In-order is sorted (or pass min/max bounds) | O(n) |
-| 236 | ★ Lowest Common Ancestor | Node where both sides return non-null | O(n) |
-| 102 | ★ Level Order / 103 Zigzag | BFS with a queue | O(n) |
-| 124 | Binary Tree Maximum Path Sum | Post-order; return one branch, record both | O(n) |
-| 297 | Serialize and Deserialize | Pre-order with null markers | O(n) |
-| 105 | Construct from Preorder and Inorder | Map value → inorder index | O(n) |
+| Problem | How it helps |
+|---|---|
+| Maximum Depth / Balanced / Diameter | Post-order: combine left and right answers |
+| Invert Tree / Same Tree / Symmetric | Recurse on node (pairs) |
+| Validate BST / Kth Smallest in BST | In-order is sorted (or pass min/max bounds) |
+| Lowest Common Ancestor | Node where both sides return non-null |
+| Level Order / Zigzag | BFS with a queue |
+| Binary Tree Maximum Path Sum | Post-order; return one branch, record both |
 
 | Traversal | Order | Used for |
 |---|---|---|
@@ -829,18 +711,14 @@ LeetCode gives edges as `int[][] edges`. Build a list of neighbours first.
 
 **When to use it on LeetCode**
 
-**Spot it**: "edges", "connections", "prerequisites", grids, "can you reach", "minimum cost path".
-
-| # | Problem | How it helps | Time |
-|---|---|---|---|
-| 200 | ★ Number of Islands / 695 Max Area | DFS/BFS on the grid, mark visited | O(rows·cols) |
-| 133 | ★ Clone Graph | DFS + map old → new | O(V+E) |
-| 207 | ★ Course Schedule I / 210 II | Topological sort (in-degree + queue) | O(V+E) |
-| 743 | ★ Network Delay Time | Dijkstra with a PriorityQueue | O(E log V) |
-| 417 | Pacific Atlantic Water Flow | DFS inward from both borders | O(rows·cols) |
-| 127 | ★ Word Ladder | BFS over words | O(n·L²) |
-| 787 | Cheapest Flights Within K Stops | Bellman-Ford for k+1 rounds | O(k·E) |
-| 785 | Is Graph Bipartite? | BFS/DFS 2-colouring | O(V+E) |
+| Problem | How it helps |
+|---|---|
+| Number of Islands / Max Area | DFS/BFS on the grid, mark visited |
+| Clone Graph | DFS + map old → new |
+| Course Schedule I / II | Topological sort (in-degree + queue) |
+| Network Delay Time | Dijkstra with a PriorityQueue |
+| Pacific Atlantic Water Flow | DFS inward from both borders |
+| Word Ladder | BFS over words |
 
 ```java
 List<List<Integer>> graph = new ArrayList<>();
@@ -861,16 +739,14 @@ Two operations: **find** which group a node belongs to, and **union** two groups
 
 **When to use it on LeetCode**
 
-**Spot it**: "connected?", "number of groups", edges arrive one by one, "merge accounts".
-
-| # | Problem | How it helps | Time |
-|---|---|---|---|
-| 323 | ★ Number of Connected Components | Union every edge; count roots | ≈O(E) |
-| 261 | ★ Graph Valid Tree | Exactly n−1 edges and no union returns `false` | ≈O(E) |
-| 684 | ★ Redundant Connection | First edge whose union returns `false` | ≈O(E) |
-| 721 | ★ Accounts Merge | Union emails of the same account | O(N log N) with sorting |
-| 547 | Number of Provinces | Union connected cities; count groups | O(n²) |
-| 1584 | Min Cost to Connect All Points | Kruskal: sort edges, union if not connected | O(E log E) |
+| Problem | How it helps |
+|---|---|
+| Number of Connected Components | Union every edge; count roots |
+| Graph Valid Tree | Exactly n−1 edges and no union returns `false` |
+| Redundant Connection | First edge whose union returns `false` |
+| Accounts Merge | Union emails of the same account |
+| Number of Provinces | Union connected cities; count groups |
+| Min Cost to Connect All Points | Kruskal: sort edges, union if not connected |
 
 ```java
 int[] parent = new int[n];
@@ -888,8 +764,6 @@ boolean union(int a, int b) {
 }
 ```
 
-> **Say it** — "With path compression (and union by rank), find and union are almost O(1), technically inverse Ackermann. It's simpler than running BFS again every time an edge is added."
-
 ## `Collections` and other helpers
 
 | Method | What it does | Returns |
@@ -903,65 +777,6 @@ boolean union(int a, int b) {
 | `Comparator.comparingInt(a -> a[0])` | Comparator by a key | `Comparator` |
 | `.thenComparingInt(a -> a[1])` | Tie-breaker | `Comparator` |
 | `.reversed()` | Flip the order | `Comparator` |
-
-## Interview habits that score points
-
-- **State the structure and its cost before coding.** "I'll keep a HashMap from value to index, so each lookup is O(1) and the whole thing is O(n)."
-- **Say the empty case out loud.** "If the stack is empty when I see a closing bracket, it's invalid."
-- **Name the Java-specific choice.** "ArrayDeque, not Stack." "`int[26]` instead of a map because it's only lowercase letters." "`long` because the sum can overflow."
-- **Copy when you save.** `new ArrayList<>(path)` in backtracking; never store the list you keep changing.
-
-> **Remember this** —
-> - Safe methods: `offer`, `poll`, `peek` return `null` instead of throwing.
-> - Stack and queue are both `ArrayDeque`. `push`/`pop` for a stack, `offer`/`poll` for a queue.
-> - `PriorityQueue` is a **min**-heap by default; `(a, b) -> b - a` makes it a max-heap.
-> - Counting: `map.merge(k, 1, Integer::sum)`. Grouping: `computeIfAbsent(k, x -> new ArrayList<>()).add(v)`.
-> - `list.remove(int)` removes by **index**. Strings and `Integer`s compare with `equals`, never `==`.
-> - `TreeMap` for "closest key"; `int[26]` for letter counts; `StringBuilder` for building strings.
-
-> **30 seconds** — "For lookups I default to HashMap and HashSet, which are O(1) on average. For last-in-first-out, like matching brackets, I use ArrayDeque as a stack rather than the legacy Stack class. For BFS I use ArrayDeque as a queue. For top-k problems I use a PriorityQueue, which is a min-heap by default, keeping it at size k. And when I need sorted data that changes, or the nearest key, I use a TreeMap with floorKey and ceilingKey in O(log n)."
-
-## Practice
-
-<details class="q"><summary>Draw the Java Collections hierarchy and place ArrayDeque, LinkedList and TreeMap on it.</summary>
-
-`Iterable` → `Collection` → `List`, `Set`, `Queue`. `Queue` → `Deque` → `ArrayDeque`. `LinkedList` implements both `List` and `Deque`. `Map` is a separate root → `SortedMap` → `NavigableMap` → `TreeMap`. Point out that `Map` is not a `Collection`.
-</details>
-
-<details class="q"><summary>You remove items from an ArrayList inside a for-each loop and get ConcurrentModificationException. Why, and what are the fixes?</summary>
-
-The iterator is fail-fast: it tracks a modification count and throws if the list changes outside the iterator. Fix with `list.removeIf(x -> …)`, an explicit `Iterator` and `it.remove()`, or by building a new list. Looping by index backwards also works.
-</details>
-
-<details class="q"><summary>What's the difference between `pop()` and `poll()` on an `ArrayDeque` that's empty?</summary>
-
-`pop()` (and `remove()`) throws `NoSuchElementException`. `poll()` returns `null`. `peek()` also returns `null`. In an interview, check `isEmpty()` first so the intent is clear either way.
-</details>
-
-<details class="q"><summary>You need the 3 most frequent words. Which structures, and what's the complexity?</summary>
-
-A `HashMap<String, Integer>` to count (O(n)), then a **min**-heap of size 3 ordered by count (tie-break by word if asked). For each entry, offer it and poll if the size goes above 3. That's O(n log k). Then poll everything out and reverse, because the min-heap gives the least frequent first. Bucket sort by frequency gets O(n) if k is large.
-</details>
-
-<details class="q"><summary>`List<Integer> list = [1, 5, 7]`. What does `list.remove(1)` leave?</summary>
-
-`[1, 7]`. With an `int` argument, `remove` removes by **index**, so it takes out the 5 at index 1. To remove the value 1, write `list.remove(Integer.valueOf(1))`, which leaves `[5, 7]`. The interviewer wants to hear that `remove(int)` is by index.
-</details>
-
-<details class="q"><summary>When would you pick a TreeMap over a HashMap plus sorting at the end?</summary>
-
-When you need sorted order or nearest-key queries **while the data is still changing**: for example a calendar booking problem where each new booking must check its neighbours with `floorKey`/`ceilingKey`. If you only need sorted output once at the end, a HashMap plus one sort is simpler and usually faster.
-</details>
-
-<details class="q"><summary>Why is `Arrays.sort` on an `int[]` different from sorting an `Integer[]`?</summary>
-
-`int[]` uses dual-pivot quicksort: fast, not stable, and no comparator allowed. Object arrays and `Collections.sort` use TimSort: stable, accepts a comparator, O(n log n) worst case. A quirk worth knowing: an adversarial input can push quicksort toward O(n²) in theory; shuffling first or using `Integer[]` avoids it.
-</details>
-
-<details class="q"><summary>Your BFS on a 1000 × 1000 grid times out. What's the usual bug?</summary>
-
-Marking cells visited when you **poll** them instead of when you **offer** them, so each cell is queued by several neighbours. Mark on offer. The other usual suspect: storing visited as a `HashSet<String>` of `"r,c"` keys instead of a `boolean[][]`, which builds a million strings.
-</details>
 
 ## Traps
 
