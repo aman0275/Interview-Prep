@@ -3,7 +3,7 @@
   "name": "System design",
   "tab": "System design",
   "unit": "Day",
-  "blurb": "Learn how systems grow one problem at a time, then apply it: building blocks explained with real stories, and full designs of WhatsApp, Instagram, Netflix, Uber, payments and more.",
+  "blurb": "Learn how systems grow one problem at a time, then apply it: building blocks explained with real stories, and full designs of WhatsApp, Instagram, Netflix, Uber, payments and more, plus deep dives on Redis, Kafka, latency metrics, data choices, auth and fault tolerance, and a reading guide to Alex Xu Vol. 1 & 2 and Arpit Bhayani.",
   "groups": {
     "1": "Start here: how systems grow",
     "2": "How the interview works",
@@ -22,6 +22,7 @@
     "15": "Bookings and files",
     "16": "Infrastructure designs",
     "17": "Analytics and collaboration",
-    "18": "Mock interviews"
+    "18": "Mock interviews",
+    "19": "Deep dives and resources"
   }
 }

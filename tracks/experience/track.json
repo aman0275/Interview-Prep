@@ -1,0 +1,12 @@
+{
+  "order": 6,
+  "name": "Your experience: interview answers",
+  "tab": "My experience",
+  "unit": "Day",
+  "blurb": "How to explain your own projects with confidence, and the common AI, system design, fault-tolerance, backend and behavioural questions answered with your real work, decisions, trade-offs and measured impact.",
+  "groups": {
+    "1": "How to talk about your work",
+    "2": "Your projects, deep dives",
+    "3": "Questions answered with your work"
+  }
+}

@@ -10,6 +10,7 @@ Every track is a folder under `tracks/` holding one `track.json` and one markdow
 | Java | `tracks/java/` | day | `java-…` |
 | Spring Boot | `tracks/spring-boot/` | day | `sb-…` |
 | AI and LLMs | `tracks/ai/` | day | `ai-…` |
+| Your experience | `tracks/experience/` | day | `exp-…` |
 
 ## Adding a module
 

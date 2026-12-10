@@ -3,13 +3,16 @@
   "name": "AI and LLMs",
   "tab": "AI & LLMs",
   "unit": "Day",
-  "blurb": "LLM fundamentals, RAG, agents, LLMs in production, ML systems and AI system design, for a backend engineer who has shipped them.",
+  "blurb": "LLM fundamentals, RAG, agents, LLMs in production, ML systems and AI system design, then advanced depth: how LLMs work inside (with Karpathy's lectures), evaluation, accuracy, token and latency optimisation, scalable RAG, multi-agent systems, speech-to-text and end-to-end AI project architecture.",
   "groups": {
     "1": "LLM foundations",
     "2": "Retrieval and RAG",
     "3": "Agents",
     "4": "LLMs in production",
     "5": "ML systems",
-    "6": "AI system design and mock"
+    "6": "AI system design and mock",
+    "7": "Advanced: how LLMs work and how to measure them",
+    "8": "Advanced: accuracy, cost, latency and scalable RAG",
+    "9": "Advanced: agents, speech and full projects"
   }
 }
